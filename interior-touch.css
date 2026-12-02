@@ -1,0 +1,36 @@
+#hideInterface{
+  position:fixed;top:max(106px,calc(env(safe-area-inset-top) + 99px));
+  right:max(10px,env(safe-area-inset-right));z-index:16;
+  min-height:44px;padding:0 12px;border:1px solid #b99b628c;border-radius:10px;
+  background:#203735ef;color:#f5e6c8;white-space:nowrap;touch-action:manipulation;
+}
+#hideInterface:focus-visible,.directionPad button:focus-visible{outline:2px solid #ffe4a9;outline-offset:2px}
+body.reading #hideInterface,body.photographing #hideInterface,body.touring #hideInterface{display:none!important}
+body.quiet > :not(#app):not(#quietExit){display:none!important;pointer-events:none!important}
+body.quiet #quietExit{
+  display:block;position:fixed;left:1px;top:1px;width:1px;height:1px;min-width:0;min-height:0;
+  padding:0;border:0;margin:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%);
+}
+#mobileControls{display:none}
+@media (pointer:coarse),(hover:none){
+  body.walk #mobileControls{
+    display:flex;gap:4px;
+    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));
+    bottom:calc(env(safe-area-inset-bottom) + 9px);
+  }
+}
+.directionPad{--pad-size:44px;display:grid;grid-template-columns:repeat(3,var(--pad-size));grid-template-rows:14px repeat(2,var(--pad-size));gap:2px;pointer-events:none}
+.directionPad .padLabel{grid-column:1/-1;text-align:center;align-self:center;color:#fff4d8;text-shadow:0 1px 5px #000,0 1px 2px #000;font:600 11px/1 Georgia,serif;letter-spacing:.065em}
+.directionPad button{
+  display:grid;place-items:center;min-width:var(--pad-size);min-height:var(--pad-size);padding:0;
+  border:1px solid #bc9b6566;border-radius:9px;background:#1a3030e7;color:#fff1d2;
+  font:700 22px/1 system-ui;pointer-events:auto;touch-action:none;user-select:none;-webkit-touch-callout:none;
+}
+.directionPad button[data-pad-direction="up"]{grid-area:2/2}
+.directionPad button[data-pad-direction="left"]{grid-area:3/1}
+.directionPad button[data-pad-direction="down"]{grid-area:3/2}
+.directionPad button[data-pad-direction="right"]{grid-area:3/3}
+.directionPad button.is-pressed{background:#54705a;border-color:#ffe0a2;color:#fff}
+@media (pointer:coarse),(hover:none){
+  body.walk #interactDoor,body.walk #quickStand{bottom:calc(env(safe-area-inset-bottom) + 124px)}
+}

@@ -74,8 +74,6 @@
     }
   
     #mobileControls{position:fixed;left:0;right:0;bottom:16px;z-index:12;display:flex;justify-content:space-between;pointer-events:none;padding:0 14px}
-    .stickWrap{width:128px;height:128px;border-radius:50%;border:1px solid rgba(255,236,207,.12);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(8px);position:relative;pointer-events:auto;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-    .stickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));border:1px solid rgba(255,236,207,.2);box-shadow:0 6px 16px rgba(0,0,0,.25)}
     #walkHint{position:fixed;right:14px;bottom:158px;z-index:12;background:rgba(15,18,24,.72);border:1px solid var(--line);border-radius:14px;padding:10px 12px;backdrop-filter:blur(8px);font-size:12px;color:var(--muted);max-width:260px;display:none}
     body.walk #walkHint{display:block}
     body.walk #overlay{display:none}
@@ -85,7 +83,6 @@
 
   
     #mobileControls{display:none}
-    @media(pointer:coarse){body.walk #mobileControls{display:flex}.stickWrap{width:100px;height:100px}}
     #hud .card{padding:10px 12px;max-width:370px}
     #note,#legend{display:none}
     #sub{font-size:11px;margin-bottom:4px}
@@ -224,8 +221,6 @@ body.railCollapsed #quickDock{display:none!important}
 body.railCollapsed #toolRail #railToggle{opacity:.72}
 body.walk #mobileControls{bottom:max(13px,env(safe-area-inset-bottom))}
 body.walk #floorLabel{top:max(10px,env(safe-area-inset-top));right:9px}
-#movePad:after,#lookPad:after{position:absolute;bottom:-15px;left:0;right:0;text-align:center;color:#b9d3c9;font-size:9px;pointer-events:none}
-#movePad:after{content:'LAUFEN'}#lookPad:after{content:'BLICK'}
 @media(max-width:420px){#toolRail{width:40px}#toolRail button{width:40px;height:39px;font-size:18px}#hud.compactHud{left:51px;width:min(218px,calc(100vw - 59px))}#quickDock{gap:2px}.dockGroup{gap:1px;padding:2px}#quickDock button{width:27px;height:31px}#quickDock #quickFloor{width:38px}}
 @media(max-height:520px){#toolRail{max-height:calc(100dvh - 12px);overflow:auto;scrollbar-width:none}#toolRail button{flex-shrink:0;height:32px}#toolRail button small{display:none}#hud.compactHud .card{max-height:calc(100dvh - 55px)}}
 
@@ -254,7 +249,6 @@ body.walk #floorLabel{top:max(10px,env(safe-area-inset-top));right:9px}
 #sceneWalkExit{position:fixed;right:10px;top:57px;z-index:15;min-height:42px;background:var(--ui-bg)}#sceneWalkExit[hidden]{display:none!important}
 body.walk #sceneHome,body.walk #floorLabel,body.railCollapsed #sceneStatus,body.railCollapsed #sceneHome,body.quiet #sceneStatus,body.quiet #sceneHome,body.quiet #sceneWalkExit,body.reading #sceneStatus,body.reading #sceneHome,body.reading #sceneWalkExit{display:none!important}
 body.walk #mobileControls{padding:0 max(16px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom))}
-.stickWrap{border:1px solid #c9d8ce66;background:#19272d85;box-shadow:0 2px 12px #0005}.stickKnob{background:#c7d9cf38;border-color:#d5e5d88c}
 #interactDoor{bottom:147px;min-height:44px;background:#263c36eb;border-color:#a1c4b4}
 @media(max-width:420px){#toolRail{width:42px}#toolRail button{width:42px;height:44px}#hud.compactHud{left:57px;width:min(238px,calc(100vw - 64px))}#quickDock{gap:3px}.dockGroup{padding:2px!important}#quickDock button{width:29px;height:38px}#quickDock #quickFloor{width:34px}}
 @media(max-height:520px){#toolRail button{height:35px}#toolRail button small{display:none}#toolRail button svg{width:20px;height:20px}#hud.compactHud .card{max-height:calc(100dvh - 60px)}}
@@ -287,10 +281,11 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style></head>
+</style><link rel="stylesheet" href="interior-touch.css?v=041">
+</head>
 <body>
 <div id="app"></div>
-<div id="loading"><div class="inner"><strong>Zum träumenden Federfuchs</strong><span>Version 0.31 · Grundarchitektur wird aufgebaut …</span></div></div>
+<div id="loading"><div class="inner"><strong>Zum träumenden Federfuchs</strong><span>Der 3D-Laden wird geladen …</span></div></div>
 <div id="error"></div>
 <div id="readHint" role="status" hidden></div>
 <div id="readingDialog" role="dialog" aria-modal="true" aria-labelledby="readingHeading" hidden>
@@ -301,7 +296,8 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
     <div id="readingFoot"><button id="readPrev" type="button">← Zurück</button><span id="pageNumber" aria-live="polite"></span><button id="readNext" type="button">Weiter →</button></div>
     <button id="backCatalog" type="button" style="margin-top:10px">Zum Bücherregal</button>
   </div>
-</div><button id="quietExit" type="button">Menü anzeigen</button>
+</div><button id="quietExit" type="button">Oberfläche wieder einblenden</button>
+<button id="hideInterface" type="button" aria-label="UI ausblenden. Tippe danach auf das Bild, um es wieder einzublenden.">UI ausblenden</button>
 <nav id="toolRail" aria-label="Spielwerkzeuge">
   <button id="railToggle" type="button" aria-label="Werkzeugleiste ein- oder ausblenden" aria-expanded="true" title="Werkzeuge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   <div id="railTools">
@@ -326,7 +322,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.35 · Das erste Original</div>
+    <div id="sub">v0.41 · Einfachere Steuerung</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -336,7 +332,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
       <button id="toggleWalk" type="button">Freie Bewegung</button>
       <button id="weatherToggle" type="button" aria-pressed="true">Regen: an</button>
       <button id="soundToggle" type="button" aria-pressed="false">Ton: aus</button>
-      <button id="quietToggle" type="button" aria-pressed="false">Ruhemodus</button>
+      <button id="quietToggle" type="button" aria-pressed="false">UI ausblenden</button>
       <button id="libraryToggle" type="button">Bücher entdecken</button>
       <button id="materialToggle" type="button" aria-expanded="false">Materialien</button>
       <button id="houseViewToggle" type="button" aria-expanded="true">Hausansicht</button>
@@ -352,7 +348,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
       <button id="cameraReset" class="wideTool">Ansicht zentrieren</button><button id="cameraFit" class="wideTool">Gesamtes Gebäude einpassen</button><button id="photoStart" class="wideTool">Fotomodus</button><label class="drawerLabel" for="cameraSpeed">Empfindlichkeit</label><input id="cameraSpeed" type="range" min=".4" max="1.6" step=".1" value=".8">
       <p class="drawerHint">Ein Finger dreht oder schiebt. Zwei Finger zoomen und verschieben.</p>
     </div>
-    <div id="walkPanel" class="drawerSection" hidden><p class="drawerHint">Gehe mit dem linken Stick. Ziehe mit einem Finger über den Raum, um dich umzusehen. Der rechte Stick funktioniert weiterhin.</p><label class="drawerLabel" for="walkSpeed">Lauftempo</label><input id="walkSpeed" type="range" min="1.2" max="4" step=".2" value="2.6"><button id="walkRecenter" class="wideTool">Zum Startpunkt</button></div>
+    <div id="walkPanel" class="drawerSection" hidden><p class="drawerHint">Unten links läufst du, unten rechts schaust du dich um. Tippe für einen kleinen Schritt oder Blickwechsel. Halte die Taste für längere Bewegung.</p><label class="drawerLabel" for="walkSpeed">Lauftempo</label><input id="walkSpeed" type="range" min="1.2" max="4" step=".2" value="2.6"><button id="walkRecenter" class="wideTool">Zum Startpunkt</button></div>
     <div id="helpPanel" class="drawerSection" hidden><p class="drawerHint"><b>Touch:</b> ein Finger drehen/schieben, zwei Finger zoomen. Bücher oder Antiquitäten antippen, um sie zu betrachten.</p><p class="drawerHint"><b>PC:</b> WASD/Pfeile verschieben die Kamera, Q/E drehen, +/− zoomen, T Draufsicht, Bild auf/ab Etagen, H Menü ein-/ausblenden.</p><p class="drawerHint">Im Gehmodus: WASD laufen, Maus oder Finger ziehen zum Umsehen, E Türen bedienen. Die Menüs bleiben vom Spiel getrennt.</p></div>
     <div id="journeyPanel" class="drawerSection" hidden>
 <label class="drawerLabel" for="roomJump">Räume entdecken</label><select id="roomJump"></select><button id="roomVisit" class="wideTool">Raum betrachten</button><div class="toolPair"><button id="gardenView">Garten ansehen</button><button id="gardenWalk">Garten betreten</button></div><button id="startTour" class="wideTool">Filmische Rundreise</button>
@@ -423,15 +419,23 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
     </ul>
   </div>
 </div>
-<div id="overlay">Überblick: ziehen, zoomen, Buttons nutzen · Freie Bewegung: WASD oder linkes Pad · Blickrichtung: Mausziehen oder rechtes Pad</div>
+<div id="overlay">Überblick: ziehen, zoomen, Buttons nutzen · Freie Bewegung: WASD oder linke Tasten · Blickrichtung: Mausziehen oder rechte Tasten</div>
 
 
 <div id="mobileControls">
-  <div id="movePad" class="stickWrap" aria-label="Bewegung">
-    <div class="stickKnob"></div>
+  <div id="movePad" class="directionPad" role="group" aria-label="Laufen">
+    <span class="padLabel" aria-hidden="true">Laufen</span>
+    <button type="button" data-pad-direction="up" aria-label="Vorwärts gehen">↑</button>
+    <button type="button" data-pad-direction="left" aria-label="Nach links gehen">←</button>
+    <button type="button" data-pad-direction="down" aria-label="Rückwärts gehen">↓</button>
+    <button type="button" data-pad-direction="right" aria-label="Nach rechts gehen">→</button>
   </div>
-  <div id="lookPad" class="stickWrap" aria-label="Blickrichtung">
-    <div class="stickKnob"></div>
+  <div id="lookPad" class="directionPad" role="group" aria-label="Blickrichtung">
+    <span class="padLabel" aria-hidden="true">Schauen</span>
+    <button type="button" data-pad-direction="up" aria-label="Nach oben schauen">↑</button>
+    <button type="button" data-pad-direction="left" aria-label="Nach links schauen">←</button>
+    <button type="button" data-pad-direction="down" aria-label="Nach unten schauen">↓</button>
+    <button type="button" data-pad-direction="right" aria-label="Nach rechts schauen">→</button>
   </div>
 </div>
 <div id="walkHint">
@@ -444,6 +448,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
+  import {createDirectionPress} from "./direction-pad.mjs?v=041";
   import * as THREE from 'three';
   import { OrbitControls } from './vendor/OrbitControls.js';
   import {wallExtent,slabExtent,cameraDistance,seededRandom,checkOpenings} from './world-utils.js';
@@ -1823,26 +1828,40 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     player.pitch = Math.max(-1.0, Math.min(.85, player.pitch));
   });
 
-  function setupStick(id, state){
-    const wrap = document.getElementById(id); const knob = wrap.querySelector('.stickKnob');
-    let activePointer=null;
-    function updateFrom(ev){
-      const r = wrap.getBoundingClientRect();
-      const cx = r.left + r.width/2, cy = r.top + r.height/2;
-      const R=Math.max(18,r.width*.32);
-      let dx = ev.clientX - cx, dy = ev.clientY - cy;
-      const len = Math.hypot(dx,dy) || 1;
-      if(len > R){ dx = dx/len*R; dy = dy/len*R; }
-      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      const mag=Math.hypot(dx,dy)/R,gain=mag>.10?(mag-.10)/.90/mag:0;state.x=dx/R*gain;state.y=dy/R*gain;
+  function setupDirectionPad(id,state,gain=1){
+    const group=document.getElementById(id);
+    let highlighted=null;
+    const controller=createDirectionPress((x,y)=>{
+      state.x=x*gain;state.y=y*gain;
+      if(!x&&!y){highlighted?.classList.remove('is-pressed');highlighted=null;}
+    },{tapMs:120});
+    function highlight(button){
+      highlighted?.classList.remove('is-pressed');highlighted=button;button.classList.add('is-pressed');
     }
-    wrap.addEventListener('pointerdown', ev=>{ if(activePointer!==null)return;activePointer=ev.pointerId;wrap.setPointerCapture(ev.pointerId); updateFrom(ev); ev.preventDefault(); });
-    wrap.addEventListener('pointermove', ev=>{ if(ev.pointerId===activePointer) updateFrom(ev); });
-    function reset(ev){if(ev&&ev.pointerId!==activePointer)return;activePointer=null;knob.style.transform='translate(-50%,-50%)'; state.x=0; state.y=0; }
-    wrap.addEventListener('pointerup', reset); wrap.addEventListener('pointercancel', reset);wrap.addEventListener('lostpointercapture',reset);window.addEventListener('blur',()=>reset());
+    for(const button of group.querySelectorAll('button')){
+      const direction=button.dataset.padDirection;
+      button.addEventListener('contextmenu',ev=>ev.preventDefault());
+      button.addEventListener('pointerdown',ev=>{
+        if(!walkMode||ev.button!==0||!dialog.hidden||seatedState||document.body.classList.contains('quiet'))return;
+        if(!controller.start(ev.pointerId,direction))return;
+        highlight(button);
+        try{button.setPointerCapture(ev.pointerId);}catch{}
+        ev.preventDefault();
+      });
+      button.addEventListener('pointerup',ev=>controller.release(ev.pointerId));
+      button.addEventListener('pointercancel',ev=>controller.cancel(ev.pointerId));
+      button.addEventListener('lostpointercapture',ev=>controller.cancel(ev.pointerId));
+      button.addEventListener('click',ev=>{
+        if(ev.detail!==0||!walkMode||!dialog.hidden||seatedState||document.body.classList.contains('quiet'))return;
+        if(controller.tap(direction))highlight(button);
+      });
+    }
+    addEventListener('pointerup',ev=>controller.release(ev.pointerId));
+    addEventListener('pointercancel',ev=>controller.cancel(ev.pointerId));
+    return controller;
   }
-  setupStick('movePad', moveStick);
-  setupStick('lookPad', lookStick);
+  const motionPad=setupDirectionPad('movePad',moveStick);
+  const cameraPad=setupDirectionPad('lookPad',lookStick,.70);
 
   // Collision geometry is intentionally conservative for furniture and exact for partition walls.
   const furniture=[];
@@ -1922,7 +1941,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   let readState=null,previousFocus=null,hintUntil=0;
   const bookmarks={};
   try{const saved=JSON.parse(localStorage.getItem('federfuchs-bookmarks-v1')||'{}');if(saved&&typeof saved==='object')for(let i=0;i<library.length;i++){if(Number.isInteger(saved[i]))bookmarks[i]=Math.max(0,Math.min(library[i].pages.length-1,saved[i]));}}catch(e){}
-  function resetInput(){for(const k in keys)keys[k]=false;moveStick.x=moveStick.y=lookStick.x=lookStick.y=0;lookDrag.active=false;}
+  function resetInput(){for(const k in keys)keys[k]=false;motionPad.cancel();cameraPad.cancel();lookDrag.active=false;lookDrag.pointerId=null;}
   function showReader(){if(dialog.hidden)previousFocus=document.activeElement;dialog.hidden=false;document.body.classList.add('reading');resetInput();controls.enabled=false;document.getElementById('readingPanel').focus();}
   function closeReader(){dialog.hidden=true;document.body.classList.remove('reading');readState=null;resetInput();controls.enabled=!walkMode;if(previousFocus&&previousFocus.focus)previousFocus.focus();}
   function catalogView(){
@@ -1977,11 +1996,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   function flashHint(msg){noteHint.textContent=msg;noteHint.hidden=false;hintUntil=performance.now()+2400;}
   let down=null;
   renderer.domElement.addEventListener('pointerdown',e=>{if(e.isPrimary)down={x:e.clientX,y:e.clientY,id:e.pointerId};else down=null;});
+  renderer.domElement.addEventListener('pointermove',e=>{if(down&&e.pointerId===down.id&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>9)down.dragged=true;});
   renderer.domElement.addEventListener('pointercancel',()=>down=null);
   renderer.domElement.addEventListener('pointerup',e=>{
     if(tourState||photoMode){down=null;return;}
-    if(!down||e.pointerId!==down.id||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||!dialog.hidden){down=null;return;}
+    if(!down||down.dragged||e.pointerId!==down.id||Math.hypot(e.clientX-down.x,e.clientY-down.y)>9||!dialog.hidden){down=null;return;}
     down=null;
+    if(document.body.classList.contains('quiet')){quiet(false);return;}
     const rect=renderer.domElement.getBoundingClientRect();
     pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);
     const visibleHit=h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true;};
@@ -2035,8 +2056,23 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     finally{soundBusy=false;}
   });
   weatherBtn.addEventListener('click',()=>{weather.rain=!weather.rain;weatherBtn.textContent=weather.rain?'Regen: an':'Regen: aus';weatherBtn.setAttribute('aria-pressed',String(weather.rain));paintRain(0,0);});
-  function quiet(on){document.body.classList.toggle('quiet',on);quietBtn.setAttribute('aria-pressed',String(on));for(const k in keys)keys[k]=false;moveStick.x=moveStick.y=lookStick.x=lookStick.y=0;}
-  quietBtn.addEventListener('click',()=>quiet(true));document.getElementById('quietExit').addEventListener('click',()=>quiet(false));addEventListener('keydown',e=>{if(e.code==='Escape')quiet(false);});
+  const hideInterface=document.getElementById('hideInterface'), showInterface=document.getElementById('quietExit');
+  let quietOrigin=null;
+  function quiet(on){
+    const active=document.body.classList.contains('quiet');
+    if(on===active)return;
+    if(on)quietOrigin=document.activeElement;
+    resetInput();
+    document.body.classList.toggle('quiet',on);
+    quietBtn.setAttribute('aria-pressed',String(on));
+    if(on)showInterface.focus({preventScroll:true});
+    else if(quietOrigin?.isConnected)quietOrigin.focus({preventScroll:true});
+    else hideInterface.focus({preventScroll:true});
+  }
+  hideInterface.addEventListener('click',()=>quiet(true));
+  quietBtn.addEventListener('click',()=>quiet(true));
+  showInterface.addEventListener('click',()=>quiet(false));
+  addEventListener('keydown',e=>{if(e.code==='Escape')quiet(false);});
   function audioBurst(freq,q,duration,level){
     if(!audio||!soundOn||audio.ctx.state!=='running'||level<.002)return;
     const {ctx,master,noise}=audio,t=ctx.currentTime;
@@ -3128,7 +3164,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=040',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=041',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

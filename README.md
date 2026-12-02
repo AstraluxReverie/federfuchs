@@ -114,3 +114,9 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Das Ausgangsmotiv liegt in der Mitte eines breiteren Straßenbildes. Neu sichtbar sind Fassaden und Gasse an beiden Seiten, Abendhimmel oben und nasses Kopfsteinpflaster unten. Die Erweiterungen wurden an die Originalperspektive und das vorhandene Licht angepasst. Es gibt keine Rückansicht.
 - Goldene Pfeile, Buchmenü, Wischsteuerung und Tür bleiben erhalten. Die gerichtete Außenansicht ist bildbasiert; erst hinter der Tür beginnt die frei begehbare Three.js-Innenwelt.
 - Geprüft: Originalmotiv in der Startansicht, zusätzliche Bildfläche in allen Richtungen ohne Zoom, Bildgrenzen auf verschiedenen Displayformaten, assetbasierter Einstieg und Cache v040. Die Abnahme direkt auf dem iPhone steht aus.
+
+## Version 0.41 – Richtungstasten und freie Sicht
+
+- Auf Touch-Geräten ersetzen zwei beschriftete Vier-Richtungsfelder die runden Sticks im Gehmodus. Links laufen, rechts schauen, ohne Wischen. Kurz tippen ergibt einen kleinen Impuls; Halten bewegt weiter, bis man loslässt. Zum Umsehen kann man weiterhin direkt über die Szene ziehen.
+- „UI ausblenden“ versteckt die gesamte Bedienoberfläche einschließlich der Richtungstasten. Ein kurzer Tipp auf die Szene oder Escape bringt sie zurück. Ein Wisch bleibt ein Wisch und blendet die Oberfläche nicht ungewollt ein.
+- Desktop-Tastatursteuerung, bestehende Kollisionen und die Straßenansicht bleiben unverändert. Technisch geprüft mit elf automatisierten Tests und Syntaxprüfung. Eigene Sichtabnahme auf dem iPhone steht aus.
