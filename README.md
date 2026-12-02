@@ -155,3 +155,8 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Die Straße füllt die verfügbare Browserfläche statt eines gerahmten Fensters. Im Hochformat hat dieselbe Fassade einen eigenen, nach oben und unten erweiterten Ausschnitt; die Hochformat-Grafik übernimmt das gewohnte Mittelmotiv und ergänzt Himmel und Pflaster. Wischen und goldene Pfeile bewegen den Ausschnitt in alle vier Richtungen. Die Browserleisten selbst werden nicht erzwungen ausgeblendet.
 - Beim Öffnen erscheint ein hochauflösender, an Fassade und Einrichtung angelehnter 941 × 1672 Bildausblick mit blauem Sofa und warmen Regalen. Die Kamerafahrt richtet sich an der Tür und Fensterhöhe aus und wechselt danach in den bereits bestehenden begehbaren 3D-Laden.
 - Der Türblick ist ein Bild, kein fertiger Umbau des Innenraums. Der nächste eigene Abschnitt führt vom Eingang bis zum Tresen. Die übrigen Räume bleiben zunächst unverändert.
+
+## Version 0.47 – Garnnähte und blaue Augen
+
+- Die charakteristischen Nähte am Kopf, an Brust, Ohren, Pfoten und Schwanz sind zusätzlich als sichtbare Garnstiche modelliert. Königsblaue Stoffaugen bleiben im warmen, schwachen Testlicht erkennbar. Der Plüsch und alle vier Animationen aus der vorherigen Fassung bleiben erhalten.
+- Der Vorher-nachher-Vergleich wurde mit beiden GLB-Dateien unter demselben gedämpften Licht gerendert. Das neue GLB wurde in Blender und mit dem Three.js-Lader geprüft. Die iPhone-Sichtprüfung ist separat.

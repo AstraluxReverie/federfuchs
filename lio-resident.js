@@ -61,7 +61,7 @@ export function createLioResident(THREE,{house,counter,stove,louie}){
 
   async function load(){
     const {GLTFLoader}=await import('./vendor/loaders/GLTFLoader.js');
-    const gltf=await new GLTFLoader().loadAsync('./assets/lio-federfuchs.glb?v=045');
+    const gltf=await new GLTFLoader().loadAsync('./assets/lio-federfuchs.glb?v=047');
     const present=new Set(gltf.animations.map(a=>a.name));
     for(const n of ['Idle','Wave','Read','Sleep'])if(!present.has(n))throw Error('Missing Lio animation: '+n);
     model=gltf.scene;model.name='Lio';
