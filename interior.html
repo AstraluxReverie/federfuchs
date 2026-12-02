@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=052">
+</style><link rel="stylesheet" href="interior-touch.css?v=053">
 </head>
 <body>
 <div id="app"></div>
@@ -296,7 +296,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
     <div id="readingFoot"><button id="readPrev" type="button">← Zurück</button><span id="pageNumber" aria-live="polite"></span><button id="readNext" type="button">Weiter →</button></div>
     <button id="backCatalog" type="button" style="margin-top:10px">Zum Bücherregal</button>
   </div>
-</div><button id="quietExit" type="button">Oberfläche wieder einblenden</button>
+</div><button id="quietExit" type="button" aria-keyshortcuts="Escape" aria-label="Bedienung wieder einblenden; alternativ ins Bild tippen oder Escape drücken">Bedienung wieder einblenden</button>
 <button id="hideInterface" type="button" aria-label="UI ausblenden. Tippe danach auf das Bild, um es wieder einzublenden.">UI ausblenden</button>
 <nav id="toolRail" aria-label="Spielwerkzeuge">
   <button id="railToggle" type="button" aria-label="Menü" aria-expanded="true" aria-controls="railTools" title="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><small>Menü</small></button>
@@ -2127,20 +2127,32 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   });
   weatherBtn.addEventListener('click',()=>{weather.rain=!weather.rain;weatherBtn.textContent=weather.rain?'Regen: an':'Regen: aus';weatherBtn.setAttribute('aria-pressed',String(weather.rain));paintRain(0,0);});
   const hideInterface=document.getElementById('hideInterface'), showInterface=document.getElementById('quietExit');
-  let quietOrigin=null;
-  function quiet(on){
-    const active=document.body.classList.contains('quiet');
-    if(on===active)return;
-    if(on)quietOrigin=document.activeElement;
+  let quietOrigin=null,quietIntroSeen=false,quietIntroTimer=null;
+  function quiet(on,origin=document.activeElement){
+    const classes=document.body.classList;
+    if(on===classes.contains('quiet'))return;
+    if(on)quietOrigin=origin;
     resetInput();
-    document.body.classList.toggle('quiet',on);
+    classes.toggle('quiet',on);
     quietBtn.setAttribute('aria-pressed',String(on));
-    if(on)showInterface.focus({preventScroll:true});
-    else if(quietOrigin?.isConnected)quietOrigin.focus({preventScroll:true});
-    else hideInterface.focus({preventScroll:true});
+    if(on){
+      // A one-time signpost, not a persistent control in the clean view.
+      if(!quietIntroSeen){
+        quietIntroSeen=true;
+        classes.add('quietIntro');
+        quietIntroTimer=setTimeout(()=>{classes.remove('quietIntro');quietIntroTimer=null;},3200);
+      }
+      showInterface.focus({preventScroll:true});
+    }else{
+      if(quietIntroTimer!==null){clearTimeout(quietIntroTimer);quietIntroTimer=null;}
+      classes.remove('quietIntro');
+      const focusTarget=quietOrigin?.isConnected&&quietOrigin!==document.body?quietOrigin:hideInterface;
+      quietOrigin=null;
+      focusTarget.focus({preventScroll:true});
+    }
   }
-  hideInterface.addEventListener('click',()=>quiet(true));
-  quietBtn.addEventListener('click',()=>quiet(true));
+  hideInterface.addEventListener('click',e=>quiet(true,e.currentTarget));
+  quietBtn.addEventListener('click',e=>quiet(true,e.currentTarget));
   showInterface.addEventListener('click',()=>quiet(false));
   addEventListener('keydown',e=>{if(e.code==='Escape'&&document.body.classList.contains('quiet')){e.preventDefault();quiet(false);}});
   function audioBurst(freq,q,duration,level){
@@ -3336,7 +3348,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=052',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=053',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

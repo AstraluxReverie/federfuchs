@@ -103,3 +103,32 @@ test('Kontextaktion reagiert auf echte Zustandswechsel und aktualisiert nicht st
  scope.seatedState={};scope.updateDoors();assert.equal(interaction.hidden,true);
  scope.useDoor();assert.equal(door.open,true);
 });
+test('Ruheansicht erklärt den Rückweg einmal und räumt danach den Bildschirm frei',async()=>{
+ const vm=await import('node:vm');
+ const js=get('interior.html');
+ const subject=js.slice(js.indexOf('  const hideInterface='),js.indexOf('  function audioBurst'));
+ const classes=new Set(),timeouts=new Map(),events={},focus=[];
+ let id=0;
+ const button=name=>({isConnected:true,setAttribute(){},addEventListener:(key,f)=>events[name+key]=f,focus:()=>focus.push(name)});
+ const hide=button('hide'),show=button('show'),settings=button('settings');
+ const body={classList:{contains:c=>classes.has(c),toggle(c,flag){flag?classes.add(c):classes.delete(c);},add:c=>classes.add(c),remove:c=>classes.delete(c)}};
+ const scope={document:{body,activeElement:body,getElementById:name=>name==='hideInterface'?hide:show},quietBtn:settings,
+  resetInput(){},addEventListener:(k,f)=>events[k]=f,setTimeout:(f,ms)=>(timeouts.set(++id,{f,ms}),id),clearTimeout:i=>timeouts.delete(i)};
+ vm.runInNewContext(subject,scope);
+ events.hideclick({currentTarget:hide});
+ assert.deepEqual([...classes],['quiet','quietIntro']);assert.equal(focus.at(-1),'show');
+ assert.equal(timeouts.size,1);const t=[...timeouts.values()][0];assert.ok(t.ms>=2000&&t.ms<=4000);
+ t.f();assert.deepEqual([...classes],['quiet']);
+ events.showclick({currentTarget:show});assert.equal(focus.at(-1),'hide');
+ events.settingsclick({currentTarget:settings});assert.deepEqual([...classes],['quiet']);
+ let prevented=false;
+ events.keydown({code:'Escape',preventDefault(){prevented=true;}});
+ assert.equal(prevented,true);assert.equal(focus.at(-1),'settings');assert.equal(classes.size,0);
+});
+test('Kurz sichtbarer Rückweg hat ein großes Ziel und respektiert den Displayausschnitt',()=>{
+ const css=get('interior-touch.css');
+ assert.match(css,/body\.quiet\.quietIntro #quietExit[^}]*min-height:44px/);
+ assert.match(css,/body\.quiet\.quietIntro #quietExit[^}]*safe-area-inset-bottom/);
+ assert.match(css,/body\.quiet\.quietIntro #quietExit[^}]*clip-path:none/);
+ assert.match(get('interior.html'),/id="quietExit"[^>]+aria-keyshortcuts="Escape"/);
+});

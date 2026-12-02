@@ -187,3 +187,8 @@ Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit
 - Nahe Aktionen liegen im Querformat zwischen, im Hochformat über den Richtungstasten. Die Werkzeugleiste lässt sich darüber scrollen.
 - Beim Sitzen verschwinden die Richtungstasten und die Türaktion. „Aufstehen“ bleibt sichtbar. Ausblenden, Wischen und Pinch-Zoom bleiben verfügbar.
 - Diese Version enthält keine Änderungen an Materialien, Licht, Bewohnern oder Raumgeometrie. Die iPhone-Sichtprüfung bleibt beim Nutzer.
+
+### 0.53 · Oberfläche ausblenden und wiederfinden
+- Beim ersten Ausblenden zeigt ein abklingender Hinweis kurz, wie die Steuerung wieder eingeblendet wird. Danach bleibt die Ansicht vollständig frei.
+- Tippen in die Szene und Escape holen die Steuerung zurück. Beim Wiederherstellen kehrt der Tastaturfokus zur ursprünglichen Schaltfläche zurück.
+- Nur Bedienung geändert; Modelle, Beleuchtung und Materialien unverändert.
