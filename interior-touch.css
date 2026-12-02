@@ -34,3 +34,44 @@ body.quiet #quietExit{
 @media (pointer:coarse),(hover:none){
   body.walk #interactDoor,body.walk #quickStand{bottom:calc(env(safe-area-inset-bottom) + 124px)}
 }
+
+/* Quiet walking chrome. The tool rail remains one click away, not a second HUD. */
+body.walk #sceneStatus,body.walk #sceneWalkExit{display:none!important}
+body.walk #toolRail{
+  width:58px;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  gap:6px;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+}
+body.walk #toolRail button,body.walk #hideInterface{
+  min-height:44px;
+  color:#f1e4ca;border:1px solid #c3a46e70;border-radius:12px;
+  background:#18222cf2;box-shadow:0 3px 15px #10101678;
+}
+body.walk #toolRail button{width:58px;height:44px}
+body.walk #toolRail button small{display:block;color:#e3ceb0;font-size:9px}
+body.walk #toolRail button[aria-pressed=true]{background:#325052;border-color:#c3a46e99;color:#fff4d8}
+body.walk #toolRail #railToggle{opacity:1}
+body.walk #railToggle svg{width:18px;height:18px}
+body.walk #hideInterface{
+  top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+  font:600 11px/1 system-ui,sans-serif;
+}
+body.walk #hud.compactHud{
+  left:calc(max(10px,env(safe-area-inset-left)) + 66px);
+  top:calc(max(10px,env(safe-area-inset-top)) + 50px);
+  width:min(278px,calc(100vw - max(10px,env(safe-area-inset-left)) - max(10px,env(safe-area-inset-right)) - 66px));
+}
+body.walk #hud.compactHud .card{
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 184px);
+  background:#18222cf7;border-color:#c3a46e70;
+}
+body.walk #drawerClose{min-width:44px;min-height:44px}
+body.walk #toolRail button:focus-visible,body.walk #drawerClose:focus-visible{outline:2px solid #ffe4a9;outline-offset:2px}
+@media (pointer:coarse),(hover:none){
+  body.walk #mobileControls{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .directionPad button{
+    border-color:#c3a46e75;border-radius:12px;
+    background:#18222cd9;color:#f1e4ca;
+  }
+  .directionPad button.is-pressed{background:#405b59;border-color:#ffe0a2;color:#fff}
+  body.walk #interactDoor,body.walk #quickStand{box-sizing:border-box;min-height:44px;max-width:calc(100vw - 24px)}
+}

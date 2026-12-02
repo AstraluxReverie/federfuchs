@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=041">
+</style><link rel="stylesheet" href="interior-touch.css?v=051">
 </head>
 <body>
 <div id="app"></div>
@@ -299,7 +299,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 </div><button id="quietExit" type="button">Oberfläche wieder einblenden</button>
 <button id="hideInterface" type="button" aria-label="UI ausblenden. Tippe danach auf das Bild, um es wieder einzublenden.">UI ausblenden</button>
 <nav id="toolRail" aria-label="Spielwerkzeuge">
-  <button id="railToggle" type="button" aria-label="Werkzeugleiste ein- oder ausblenden" aria-expanded="true" title="Werkzeuge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  <button id="railToggle" type="button" aria-label="Menü" aria-expanded="true" aria-controls="railTools" title="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><small>Menü</small></button>
   <div id="railTools">
     <button data-panel="view" aria-label="Hausansicht" title="Hausansicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3zM9 20v-7h6v7"/></svg><small>Haus</small></button>
     <button data-panel="camera" aria-label="Kamera" title="Kamera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg><small>Kamera</small></button>
@@ -449,6 +449,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
   import {shopFinishChunks,reachesShopFixture} from "./shop-finish.mjs?v=048";
+  import {installShopFloorFinish,shopLightCue} from "./shop-lighting.mjs?v=051";
   import {createLioResident} from "./lio-resident.js?v=050";
   import {smoothValue,lookDragDelta} from './smooth-input.mjs?v=044';
   import {createWalkPinch} from "./walk-zoom.mjs?v=042";
@@ -679,8 +680,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   function post(x,y,z,h=3.5,group=house){ return addMesh(new THREE.BoxGeometry(.35,h,.35), woodMat, x,y,z, group); }
 
   // Original fictional titles and texts; no imported book excerpts.
+  const MANUSCRIPT_TITLE="Das Gewicht der verlorenen Dinge";
   const library=[
-    {title:"Das Gewicht der verlorenen Dinge",author:"Veronimus von Federfunkel",kind:"Romanwerkstatt · neue Miniatur",color:"#344c66",pages:[
+    {title:MANUSCRIPT_TITLE,author:"Veronimus von Federfunkel",kind:"Romanwerkstatt · neue Miniatur",color:"#344c66",pages:[
       "Im Fundbüro gab es ein Regal für Schirme, eines für Handschuhe und ein drittes für alles, was sich weigerte, in die ersten beiden zu passen. Elias hatte auf die letzte Kategorie ein Schild geklebt: Sonstiges. Es war inzwischen sein größtes Regal.",
       "Am Dienstag brachte eine Dame ein Einmachglas vorbei. Darin schwappte ein kleines Meer. Elias fragte, ob es Salzwasser sei. Die Dame nickte. Er holte einen besonders großen Fundzettel hervor und schrieb zunächst nur: Glas, gefüllt.",
       "Als er sich nach dem Namen der Besitzerin erkundigte, zeigte die Dame auf das Wasser. Ein winziges Boot trieb darin. Elias schob vorsichtig den Stapel unbearbeiteter Formulare beiseite. Für heute, entschied er, würde das Regal warten müssen."
@@ -1185,6 +1187,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     lamp(0.2,  levels.shop+3.8,  .5, 0xffce8c, 3.2, 12),
     lamp(5.6,  levels.shop+3.55,-1.6,0xffd8a2, 2.6, 11)
   ];
+  for(const p of pendantLights)if(p.floor===1)p.shopFinish=true;
 
   // ===== UPPER =====
   // hallway central
@@ -1438,6 +1441,11 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const roller=addMesh(new THREE.CylinderGeometry(.032,.032,.46,18),blackened,0,.25,-.145,typewriter);roller.rotation.z=Math.PI/2;
   for(const x of [-.255,.255]){const knob=addMesh(new THREE.CylinderGeometry(.045,.045,.026,16),antiqueBrass,x,.25,-.145,typewriter);knob.rotation.z=Math.PI/2;}
   const typed=labelPlane(typewriter,.26,.19,'DAS GEWICHT DER|VERLORENEN DINGE',0,.33,-.137);typed.rotation.x=-.21;
+  const manuscriptBook=library.findIndex(book=>book.title===MANUSCRIPT_TITLE);
+  const manuscript=artifact('manuscript',MANUSCRIPT_TITLE,'Veronimus’ Arbeitsmappe hat hier ihren festen Platz. Über die Mappe lässt sich die vorhandene Leseprobe öffnen.',5.55,levels.upper+1.031,-2.70,-.08);
+  const manuscriptFolio=folio(manuscript,.29,.26,.034,0,0,0,inkBlue);
+  const manuscriptLabel=labelPlane(manuscriptFolio,.207,.142,'DAS GEWICHT DER|VERLORENEN DINGE',0,.035,0,'#e1cfaa','#423724');
+  manuscriptLabel.rotation.x=-Math.PI/2;
   const quill=artifact('quill','Feder und Tintenfass','Eine hellgraue Schreibfeder, ein dunkelblaues Tintenfass und eine noch leere Karte. Für Einfälle, die nicht bis morgen warten können.',5.89,levels.upper+1.03,-3.00,-.19);
   lathe(quill,[[0,0],[.064,0],[.070,.018],[.062,.071],[.035,.093],[.030,.13],[.037,.132],[.037,.145]],inkBlue,0,0,0,20);
   tube(quill,[[0,.13,0],[.025,.24,0],[.06,.34,.012],[.12,.47,.02]],.004,ivory);
@@ -1534,7 +1542,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const dogTail=new THREE.Group();dogTail.position.set(0,.25,.30);louie.add(dogTail);tube(dogTail,[[0,0,0],[0,.10,.13],[0,.23,.17]],.027,dogMat);
   const dogLegs=[];for(const x of [-.12,.12])for(const z of [-.23,.22]){const leg=new THREE.Group();leg.position.set(x,.15,z);louie.add(leg);oval(leg,dogMat,0,-.07,0,.055,.11,.05);oval(leg,dogWhite,0,-.14,-.025,.052,.043,.075);dogLegs.push(leg);}
   const silver=new THREE.MeshStandardMaterial({color:0xd3d9df,metalness:.34,roughness:.35}),jointMat=new THREE.MeshStandardMaterial({color:0x414650,roughness:.62}),amber=new THREE.MeshBasicMaterial({color:0xe3a74d});
-  const vero=artifact('vero','Veronimus von Federfunkel','Der Antiquar und Dichtpate. Er arbeitet an seinem Manuskript und empfängt dich im Federfuchs.',6.58,levels.upper+.175,-3.24,Math.PI*.18);
+  const vero=artifact('vero','Veronimus von Federfunkel','Veronimus, der Antiquar. Diese Spielfigur ist nicht mit dem bestehenden Vero-Chat verbunden.',6.58,levels.upper+.175,-3.24,Math.PI*.18);
   const torso=oval(vero,silver,0,1.18,0,.22,.33,.135);oval(vero,jointMat,0,.79,0,.16,.13,.11);
   const veroHead=new THREE.Group();veroHead.position.set(0,1.63,0);vero.add(veroHead);oval(veroHead,silver,0,0,0,.13,.185,.13);
   for(const x of [-.049,.049]){oval(veroHead,jointMat,x,.022,-.112,.036,.022,.02);oval(veroHead,amber,x,.022,-.129,.019,.012,.006);}
@@ -1735,10 +1743,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   try{const mood=localStorage.getItem('federfuchs-light');if(['day','night','evening'].includes(mood))lightMood.value=mood;else lightMood.value='evening';}catch(e){}
   lightMood.addEventListener('change',updateLightMood);updateLightMood();
 
-  // subtle ambient glows by levels
-  let shopWindowLight=null;
-  [[levels.cellar+2.2,0xffcf98,.28],[levels.shop+2.2,0xffddb0,.35],[levels.upper+2.2,0xffe0bc,.25]].forEach(([y,col,int])=>{
-    const pl = new THREE.PointLight(col, int, 35, 2); pl.position.set(0,y,0);scene.add(pl);if(y===levels.shop+2.2)shopWindowLight=pl;
+  // Keep the existing light count. The former unrestricted shop fill is
+  // a shallow, cool bounce just inside the front-right window instead.
+  const shopWindowLight=new THREE.PointLight(0x9bb7d5,0,4.9,2);
+  shopWindowLight.position.set(4.29,levels.shop+2.10,4.89);
+  scene.add(shopWindowLight);
+  [[levels.cellar+2.2,0xffcf98,.28],[levels.upper+2.2,0xffe0bc,.25]].forEach(([y,col,int])=>{
+    const pl=new THREE.PointLight(col,int,35,2);pl.position.set(0,y,0);scene.add(pl);
   });
 
   // Camera preset views and free exploration
@@ -1784,7 +1795,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   function goView(key){
     roomFocus=null;
     if(seatedState)leaveSeat();
-    if(key==='overview' && walkMode){walkMode=false;document.body.classList.remove('walk');controls.enabled=true;toggleWalkBtn.classList.remove('active');toggleWalkBtn.textContent='Freie Bewegung';} currentArea = key; setActiveButton(key);
+    if(key==='overview'&&walkMode){setWalkMode(false,'overview');return;}
+    currentArea = key; setActiveButton(key);
     if(walkMode && key !== 'overview'){
       const spawn = walkSpawns[key];
       if(spawn){ player.pos.copy(spawn.pos); navigation.floor=key==='cellar'?0:key==='shop'||key==='garden'?1:2;navigation.flight=null; player.yaw = spawn.yaw; player.pitch = -0.06; syncWalkCamera(); }
@@ -1810,7 +1822,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     camera.fov=walkFov;
     camera.updateProjectionMatrix();
   }
-  function setWalkMode(on){
+  function setWalkMode(on,viewAfter=currentArea){
     if(on!==walkMode){
       if(on){overviewFov=camera.fov;camera.fov=walkFov;walkFovTarget=walkFov;}
       else camera.fov=overviewFov;
@@ -1820,6 +1832,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(!on&&seatedState)leaveSeat();
     walkMode = on; tween=null;resetInput();
     document.body.classList.toggle('walk', on);
+    syncWalkRail(on);
     controls.enabled = !on;
     toggleWalkBtn.classList.toggle('active', on);
     toggleWalkBtn.textContent = on ? 'Überblick' : 'Freie Bewegung';
@@ -1830,7 +1843,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       player.pos.copy(spawn.pos); navigation.floor=currentArea==='cellar'?0:currentArea==='shop'||currentArea==='garden'?1:2;navigation.flight=null; player.yaw = spawn.yaw; player.pitch = -0.06;
       syncWalkCamera();
     } else {
-      goView(currentArea === 'overview' ? 'overview' : currentArea);
+      goView(viewAfter);
     }
   }
   toggleWalkBtn.addEventListener('click',()=> setWalkMode(!walkMode));
@@ -2021,7 +2034,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     const h=document.createElement('h2'),p=document.createElement('p');h.textContent=item.title;p.textContent=item.text;paper.replaceChildren(h,p);
     const actions={
       louie:['Louie streicheln',()=>{dogExcitedUntil=visualTime+9;p.textContent='Louie wedelt mit dem Schwanz. 🐾';closeReader();}],
-      vero:['Veronimus begrüßen',()=>{veroGreetingUntil=visualTime+7;p.textContent='„Willkommen im Federfuchs! Ich bin gerade an einem neuen Kapitel.“';}],
+      vero:['Veronimus zuwinken',()=>{veroGreetingUntil=visualTime+7;p.textContent='Die Spielfigur winkt zurück.';}],
+      manuscript:['Leseprobe öffnen',()=>readBook(manuscriptBook)],
       teapot:['Tee aufgießen',()=>{p.textContent='Der Tee zieht. Zwei Tassen stehen bereit.';}],
       press:['Buchblock einspannen',()=>{wheel.rotation.z+=Math.PI/3;p.textContent='Die Presse hält den Buchblock fest.';}],
       bell:['Glocke läuten',()=>{audioBurst(1250,8,.15,.18);p.textContent='Ding! Die Ladenglocke klingelt.';}]
@@ -2124,7 +2138,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   hideInterface.addEventListener('click',()=>quiet(true));
   quietBtn.addEventListener('click',()=>quiet(true));
   showInterface.addEventListener('click',()=>quiet(false));
-  addEventListener('keydown',e=>{if(e.code==='Escape')quiet(false);});
+  addEventListener('keydown',e=>{if(e.code==='Escape'&&document.body.classList.contains('quiet')){e.preventDefault();quiet(false);}});
   function audioBurst(freq,q,duration,level){
     if(!audio||!soundOn||audio.ctx.state!=='running'||level<.002)return;
     const {ctx,master,noise}=audio,t=ctx.currentTime;
@@ -2441,7 +2455,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const archiveDesk=tableAt(-4.8,-1.3,levels.cellar),workDesk=tableAt(4.75,-1.1,levels.cellar),writingDesk=tableAt(5.5,-2.92,levels.upper);
   if(archiveDesk){archiveDesk.userData.editLabel='Archivtisch';archiveDesk.attach(stack);}
   if(workDesk){workDesk.userData.editLabel='Buchbinder-Werkbank';workDesk.attach(press);workDesk.attach(repair);}
-  if(writingDesk){writingDesk.userData.editLabel='Veronimus’ Schreibtisch';writingDesk.attach(typewriter);writingDesk.attach(quill);}
+  if(writingDesk){writingDesk.userData.editLabel='Veronimus’ Schreibtisch';writingDesk.attach(typewriter);writingDesk.attach(quill);writingDesk.attach(manuscript);}
   clockStand.userData.editLabel='Uhrtisch';clockStand.attach(clockObj);
   readingTable.attach(openBook);readingTable.attach(glasses);
   for(const o of readingMugs){if(o.parent===house&&Math.abs(o.position.x-6.5)<.45&&Math.abs(o.position.z-1.2)<.25)readingTable.attach(o);}
@@ -2600,12 +2614,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(shopFinish.parts.ShopBeams.visible){
       for(const o of attachments){const c=o.userData.cutaway;if(c.floor===1&&c.kind==='ceiling')o.visible=false;}
     }
-    if(shopWindowLight&&allowed){
-      shopWindowLight.position.set(4.0,levels.shop+2.25,4.75);
-      shopWindowLight.color.setHex(0x9cbbe8);
-      shopWindowLight.intensity=.93;
-      shopWindowLight.distance=6.2;
-    }
+
   }
   async function installShopFinish(){
     try{
@@ -2620,6 +2629,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
         o.castShadow=true;
       });
       parts.ShopFloorboards.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+      installShopFloorFinish(THREE,parts.ShopFloorboards);
       for(const r of shopReplacements){r.chunk=parts[r.name];r.chunk.userData.shopShelfSource=r.shelf;}
       house.add(root);shopFinish={root,parts};
       applyHouseView(true);
@@ -2920,8 +2930,29 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(kind==='settings')matBtn.setAttribute('aria-expanded','true');
   }
   function collapseRail(on){railCollapsed=on;railTools.hidden=on;document.body.classList.toggle('railCollapsed',on);railToggle.setAttribute('aria-expanded',String(!on));if(on)setDrawer(null);}
+  let railBeforeWalk=null;
+  function syncWalkRail(on){
+    if(on&&railBeforeWalk===null){
+      railBeforeWalk=railCollapsed;
+      collapseRail(true);
+    }else if(!on&&railBeforeWalk!==null){
+      collapseRail(railBeforeWalk);
+      railBeforeWalk=null;
+      setDrawer(null);
+    }
+    const walkButton=panelButtons.find(b=>b.dataset.panel==='walk');
+    const caption=on?'Gehmodus beenden':'Gehmodus starten';
+    walkButton.setAttribute('aria-label',caption);
+    walkButton.title=caption;
+    walkButton.querySelector('small').textContent=on?'Übersicht':'Gehen';
+  }
   railToggle.addEventListener('click',()=>collapseRail(!railCollapsed));
-  document.getElementById('drawerClose').addEventListener('click',()=>setDrawer(null));
+  document.getElementById('drawerClose').addEventListener('click',()=>{setDrawer(null);railToggle.focus({preventScroll:true});});
+  addEventListener('keydown',e=>{
+    if(e.code!=='Escape'||!walkMode||railCollapsed||!dialog.hidden||e.defaultPrevented)return;
+    if(drawer)setDrawer(null);else collapseRail(true);
+    railToggle.focus({preventScroll:true});
+  });
   for(const b of panelButtons)b.addEventListener('click',()=>{
     const k=b.dataset.panel;
     if(k==='library'){catalogView();setDrawer(null);return;}
@@ -3252,7 +3283,16 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     for(const c of contactGroups)c.mesh.visible=quality!=='low'&&floorAllowed(c.f,selection,houseView.scope);
     for(const f of floorFinishes){f.mesh.visible=floorAllowed(2,selection,houseView.scope);if(f.mat.map!==floorMat.map){f.mat.map=floorMat.map;f.mat.needsUpdate=true;}}
     syncRoomFinishes();
-    for(const p of pendantLights){const allowed=walkMode?(p.floor===floor||navigation.flight!==null):floorAllowed(p.floor,selection,houseView.scope);const desired=allowed?p.base*mode.lamp:0;p.light.intensity+=(desired-p.light.intensity)*Math.min(1,dt*5);}
+    const shopCue=shopLightCue(lightMood.value,walkMode?(floor===1&&profile!==gardenProfile):floorAllowed(1,selection,houseView.scope));
+    const fade=Math.min(1,dt*4);
+    shopWindowLight.color.setHex(shopCue.windowColor);
+    shopWindowLight.intensity+=(shopCue.windowBounce-shopWindowLight.intensity)*fade;
+    for(const p of pendantLights){
+      const allowed=walkMode?(p.floor===floor||navigation.flight!==null):floorAllowed(p.floor,selection,houseView.scope);
+      let desired=allowed?p.base*mode.lamp:0;
+      if(p.shopFinish){p.light.distance=shopCue.pendantRange;desired*=shopCue.pendantScale;}
+      p.light.intensity+=(desired-p.light.intensity)*Math.min(1,dt*5);
+    }
     const pos=walkMode?player.pos:controls.target,key=[quality,profile?.id||'',floor,lightMood.value,Math.round(pos.x),Math.round(pos.z)].join('|');
     if(key!==lastLightKey){
       lastLightKey=key;
@@ -3291,7 +3331,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=050',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=051',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

@@ -175,3 +175,10 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 
 ### 0.50 · Buchhaim links und rechts
 Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit kleinem Platz (links) und einen beleuchteten Nachbarladen mit Seitengasse (rechts). Die Straßenansicht bleibt randlos, die Fassade der Ausgangspunkt, die Tür interaktiv. Eine längere horizontale Wischbewegung erschließt die jeweilige Seite; Himmel und Pflaster bleiben vertikal erreichbar. Bei einem Ladefehler springt die passende bisherige Straßenansicht ein.
+
+### 0.51 · Ruhiger gehen, wärmer ankommen
+- Der Gehmodus zeigt nur noch Menü, Ausblenden, die beiden Richtungstastenfelder und bei Bedarf eine Aktion. Wischen und Pinch bleiben. Beim Wechsel in die Übersicht wird die vorige Werkzeugeinstellung wiederhergestellt.
+- Im Verkaufsraum gibt es örtlich begrenztes kühles Fensterlicht und warmes Lampenlicht. Ein kompakter Oberflächenkanal bringt Laufspuren und weiche Kontaktschatten auf die Dielen, ohne zusätzliche Lichtquellen oder Schattenpässe. Das ist der erste Qualitätsschritt, kein fertig gestalteter Innenraum.
+- Die Schreibstube hat eine anklickbare Manuskriptmappe mit der vorhandenen Leseprobe. Die bisherige Veronimus-Spielfigur ist klar als nicht mit dem Vero-Chat verbunden gekennzeichnet.
+- Die öffentliche Straßenansicht, bestehende Kollisionen und die geheimen Räume bleiben erhalten. iPhone-Sichtprüfung beim Nutzer.
+- [Qualitätsmaßstab und Freigabecheck](docs/qualitaetsstandard.md)

@@ -24,6 +24,6 @@ test('Vier Richtungen zeigen Pixel jenseits der ursprünglichen Bildgrenzen',()=
 test('Außenansicht beginnt auf der Straße und nutzt das erweiterte Bild',()=>{
   const page=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   assert.match(page,/src="assets\/buchhaim-strassenpanorama\.webp\?v=050"/);
-  assert.match(page,/href="interior\.html\?v=050&amp;entry=door"/);
+  assert.match(page,/href="interior\.html\?v=051&amp;entry=door"/);
   assert.equal(page.match(/data-look="/g).length,4);
 });

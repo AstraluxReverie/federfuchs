@@ -36,3 +36,31 @@ test('Zweiter Finger kann denselben Pad nicht kapern; Abbruch stoppt ohne Nachla
  assert.deepEqual(m.values.at(-1),[-1,0]);p.cancel(1);assert.deepEqual(m.values.at(-1),[0,0]);
  p.tap('down');assert.deepEqual(m.values.at(-1),[0,1]);m.tick(120);assert.deepEqual(m.values.at(-1),[0,0]);
 });
+test('Gehmodus startet mit geschlossenem Werkzeugmenü und stellt Übersicht wieder her',()=>{
+ const html=get('interior.html');
+ assert.match(html,/id="railToggle"[^>]+aria-controls="railTools"/);
+ assert.match(html,/let railBeforeWalk=null;/);
+ assert.match(html,/function syncWalkRail\(on\)\{[\s\S]*railBeforeWalk=railCollapsed;[\s\S]*collapseRail\(true\);[\s\S]*collapseRail\(railBeforeWalk\);/);
+ assert.match(html,/classList\.toggle\('walk', on\);\s+syncWalkRail\(on\);/);
+ assert.match(html,/if\(key==='overview'&&walkMode\)\{setWalkMode\(false,'overview'\);return;\}/);
+});
+test('Mobile Gehansicht bietet großflächige Menü- und Ausblendentasten am oberen Rand',()=>{
+ const css=get('interior-touch.css');
+ assert.match(css,/body\.walk #toolRail button,body\.walk #hideInterface\s*\{[^}]*min-height:44px/);
+ assert.match(css,/body\.walk #hideInterface\s*\{[^}]*right:max\(10px,env\(safe-area-inset-right\)\)/);
+ assert.match(css,/body\.walk #sceneStatus,body\.walk #sceneWalkExit\{display:none!important\}/);
+});
+test('Öffnen der Werkzeuge im Gehen überschreibt die Einstellung der Übersicht nicht',async()=>{
+ const vm=await import('node:vm');
+ const js=get('interior.html');
+ const subject=js.slice(js.indexOf('  let railBeforeWalk=null;'),js.indexOf("  railToggle.addEventListener('click'"));
+ const calls=[],button={title:'',setAttribute:(k,value)=>calls.push([k,value]),querySelector:()=>label},label={textContent:''};
+ const scope={panelButtons:[{dataset:{panel:'walk'},...button}],railCollapsed:false,
+   collapseRail(value){calls.push(value);scope.railCollapsed=value;},setDrawer(value){calls.push(['drawer',value]);}};
+ vm.runInNewContext(subject,scope);
+ scope.syncWalkRail(true);assert.equal(scope.railCollapsed,true);assert.equal(label.textContent,'Übersicht');
+ scope.collapseRail(false);scope.syncWalkRail(true);assert.equal(scope.railCollapsed,false);
+ scope.syncWalkRail(false);assert.equal(scope.railCollapsed,false);assert.equal(label.textContent,'Gehen');
+ scope.collapseRail(true);scope.syncWalkRail(true);scope.collapseRail(false);scope.syncWalkRail(false);
+ assert.equal(scope.railCollapsed,true);assert.ok(calls.some(v=>Array.isArray(v)&&v[0]==='drawer'));
+});
