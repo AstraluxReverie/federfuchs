@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=051">
+</style><link rel="stylesheet" href="interior-touch.css?v=052">
 </head>
 <body>
 <div id="app"></div>
@@ -348,7 +348,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
       <button id="cameraReset" class="wideTool">Ansicht zentrieren</button><button id="cameraFit" class="wideTool">Gesamtes Gebäude einpassen</button><button id="photoStart" class="wideTool">Fotomodus</button><label class="drawerLabel" for="cameraSpeed">Empfindlichkeit</label><input id="cameraSpeed" type="range" min=".4" max="1.6" step=".1" value=".8">
       <p class="drawerHint">Ein Finger dreht oder schiebt. Zwei Finger zoomen und verschieben.</p>
     </div>
-    <div id="walkPanel" class="drawerSection" hidden><p class="drawerHint">Unten links läufst du, unten rechts schaust du dich um. Tippe für einen kleinen Schritt oder Blickwechsel. Halte die Taste für längere Bewegung. Ziehe zwei Finger auseinander oder zusammen, um zu zoomen.</p><label class="drawerLabel" for="walkSpeed">Lauftempo</label><input id="walkSpeed" type="range" min="1.2" max="4" step=".2" value="2.6"><button id="walkRecenter" class="wideTool">Zum Startpunkt</button></div>
+    <div id="walkPanel" class="drawerSection" hidden><p class="drawerHint">Unten links läufst du, unten rechts schaust du dich um. Tippe für einen kleinen Schritt oder Blickwechsel. Halte die Taste für längere Bewegung. Ziehe zwei Finger auseinander oder zusammen, um zu zoomen. Mit der Tastatur öffnest du nahe Türen mit E.</p><label class="drawerLabel" for="walkSpeed">Lauftempo</label><input id="walkSpeed" type="range" min="1.2" max="4" step=".2" value="2.6"><button id="walkRecenter" class="wideTool">Zum Startpunkt</button></div>
     <div id="helpPanel" class="drawerSection" hidden><p class="drawerHint"><b>Touch:</b> ein Finger drehen/schieben, zwei Finger zoomen. Bücher oder Antiquitäten antippen, um sie zu betrachten.</p><p class="drawerHint"><b>PC:</b> WASD/Pfeile verschieben die Kamera, Q/E drehen, +/− zoomen, T Draufsicht, Bild auf/ab Etagen, H Menü ein-/ausblenden.</p><p class="drawerHint">Im Gehmodus: WASD laufen, Maus oder Finger ziehen zum Umsehen, E Türen bedienen. Die Menüs bleiben vom Spiel getrennt.</p></div>
     <div id="journeyPanel" class="drawerSection" hidden>
 <label class="drawerLabel" for="roomJump">Räume entdecken</label><select id="roomJump"></select><button id="roomVisit" class="wideTool">Raum betrachten</button><div class="toolPair"><button id="gardenView">Garten ansehen</button><button id="gardenWalk">Garten betreten</button></div><button id="startTour" class="wideTool">Filmische Rundreise</button>
@@ -1968,16 +1968,20 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     player.pos.set(result.x,result.height+1.65,result.z);
     if(navigation.floor===1&&navigation.flight===null){if(result.z<-5.55)currentArea='garden';else if(currentArea==='garden')currentArea='shop';}
   }
-  const interaction=document.createElement('button');interaction.id='interactDoor';interaction.textContent='Tür öffnen';interaction.hidden=true;document.body.appendChild(interaction);
+  const interaction=document.createElement('button');interaction.id='interactDoor';interaction.setAttribute('aria-keyshortcuts','E');interaction.textContent='Tür öffnen';interaction.hidden=true;document.body.appendChild(interaction);
   const locationLabel=document.createElement('div');locationLabel.id='floorLabel';locationLabel.hidden=true;document.body.appendChild(locationLabel);
   function nearestDoor(){return doors.filter(d=>Math.abs(elevations[navigation.floor]-d.floor-.175)<.02&&Math.hypot(player.pos.x-d.x,player.pos.z-d.z)<1.65).sort((a,b)=>Math.hypot(player.pos.x-a.x,player.pos.z-a.z)-Math.hypot(player.pos.x-b.x,player.pos.z-b.z))[0];}
-  function useDoor(){const d=nearestDoor();if(d){if(d.open&&Math.hypot(player.pos.x-d.x,player.pos.z-d.z)<.85)return;d.open=!d.open;}}
+  function useDoor(){if(seatedState)return;const d=nearestDoor();if(d){if(d.open&&Math.hypot(player.pos.x-d.x,player.pos.z-d.z)<.85)return;d.open=!d.open;}}
   interaction.addEventListener('click',useDoor);
   addEventListener('keydown',e=>{if(walkMode&&e.code==='KeyE'&&!e.repeat)useDoor();});
   function updateDoors(){
     for(const d of doors)d.g.rotation.y+=((d.open?-Math.PI/2:0)-d.g.rotation.y)*.14;
-    const d=walkMode&&navigation.flight===null?nearestDoor():null;
-    interaction.hidden=!d; if(d)interaction.textContent=d.secret?(d.open?'Regal schließen · E':'Geheimregal öffnen · E'):(d.open?'Tür schließen · E':'Tür öffnen · E');
+    const d=walkMode&&!seatedState&&navigation.flight===null?nearestDoor():null;
+    interaction.hidden=!d;
+    if(d){
+      const label=d.secret?(d.open?'Regal schließen':'Geheimregal öffnen'):(d.open?'Tür schließen':'Tür öffnen');
+      if(interaction.textContent!==label)interaction.textContent=label;
+    }
     locationLabel.hidden=!walkMode;
     if(walkMode)locationLabel.textContent=navigation.flight!==null?'Treppenhaus':navigation.floor===1&&player.pos.x>5.34&&player.pos.x<8.16&&player.pos.z<-13.52&&player.pos.z>-15.81?'Gartenhaus':navigation.floor===1&&player.pos.z<-5.55?'Privater Garten':['Keller','Antiquariat','Wohnung'][navigation.floor];
   }
@@ -2983,6 +2987,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     document.getElementById('sceneMode').textContent=walkMode?'Erkundung':'Gebäudeansicht';document.getElementById('sceneFloor').textContent=currentArea==='garden'?'Privater Garten':walkMode?(navigation.flight!==null?'Treppenhaus':names[navigation.floor]):houseView.floor<0?'Alle Etagen':names[houseView.floor];document.getElementById('sceneWalkExit').hidden=!walkMode;
     quickWalls.textContent=({auto:'Auto',full:'Hoch',half:'Halb',off:'Aus'})[houseView.mode];quickWalls.title='Wände: '+quickWalls.textContent;quickWalls.setAttribute('aria-label',quickWalls.title+' · Auswahl öffnen');
     quickRoof.setAttribute('aria-pressed',String(houseView.roof));quickStand.hidden=!seatedState;
+    document.body.classList.toggle('walk-seated',walkMode&&!!seatedState);
     document.getElementById('quickFloorDown').disabled=houseView.floor===0;document.getElementById('quickFloorUp').disabled=editMode&&houseView.floor===2;
     for(const b of panelButtons)b.setAttribute('aria-pressed',String(b.dataset.panel===drawer||(b.dataset.panel==='walk'&&walkMode)||(b.dataset.panel==='edit'&&editMode)));
     if(!editMode&&drawer==='edit')setDrawer(null);
@@ -3331,7 +3336,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=051',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=052',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

@@ -64,3 +64,42 @@ test('Öffnen der Werkzeuge im Gehen überschreibt die Einstellung der Übersich
  scope.collapseRail(true);scope.syncWalkRail(true);scope.collapseRail(false);scope.syncWalkRail(false);
  assert.equal(scope.railCollapsed,true);assert.ok(calls.some(v=>Array.isArray(v)&&v[0]==='drawer'));
 });
+test('Querformat hält Nahaktionen zwischen den Daumenfeldern, Hochformat oberhalb',()=>{
+ const css=get('interior-touch.css');
+ const n=name=>Number(css.match(new RegExp(name+':(\\d+)px'))?.[1]);
+ const pad=n('--walk-pad-width'),margin=n('--walk-edge'),gap=n('--walk-clearance'),action=n('--walk-action-limit');
+ const limit=Number(css.match(/\(orientation:landscape\) and \(min-width:(\d+)px\)/)?.[1]);
+ assert.equal(pad,136);assert.ok(margin>=8&&gap>=8&&action>=144);
+ assert.match(css,/--walk-corridor:calc\(100dvw - var\(--walk-left\) - var\(--walk-right\) - 2 \* var\(--walk-pad-width\) - 2 \* var\(--walk-clearance\)\)/);
+ assert.match(css,/#interactDoor,body\.walk #quickStand\{\s*bottom:var\(--walk-bottom\);\s*max-width:min\(var\(--walk-action-limit\),var\(--walk-corridor\)\)/);
+ for(const [w,left,right] of [[568,0,0],[667,44,0],[812,44,44],[844,47,47],[932,59,59]]){
+  assert.ok(w>=limit);
+  const x1=Math.max(margin,left)+pad,x2=w-Math.max(margin,right)-pad;
+  const mid=(x1+x2)/2,button=Math.min(x2-x1-2*gap,action);
+  assert.ok(button>=144&&mid-button/2>=x1+gap&&mid+button/2<=x2-gap);
+ }
+ assert.match(css,/bottom:calc\(var\(--walk-bottom\) \+ var\(--walk-pad-height\) \+ var\(--walk-clearance\)\)/);
+});
+test('Sitzen zeigt nur Aufstehen, hält das Griffeld frei und unterbindet Türaktionen',()=>{
+ const css=get('interior-touch.css'),html=get('interior.html');
+ assert.match(css,/body\.walk\.walk-seated #mobileControls\{display:none!important\}/);
+ assert.match(html,/classList\.toggle\('walk-seated',walkMode&&!!seatedState\)/);
+ assert.match(html,/function useDoor\(\)\{if\(seatedState\)return;/);
+ assert.match(html,/const d=walkMode&&!seatedState&&navigation\.flight===null\?nearestDoor\(\):null;/);
+});
+test('Kontextaktion reagiert auf echte Zustandswechsel und aktualisiert nicht ständig den Text',async()=>{
+ const vm=await import('node:vm');
+ const js=get('interior.html');
+ const subject=js.slice(js.indexOf('  function useDoor('),js.indexOf('  // A touch of hidden movement'));
+ let writes=0,txt='';
+ const interaction={hidden:true,addEventListener(){},get textContent(){return txt;},set textContent(t){txt=t;writes++;}};
+ const door={open:false,secret:true,g:{rotation:{y:0}},x:0,z:0};
+ const scope={interaction,addEventListener(){},walkMode:true,seatedState:null,navigation:{floor:1,flight:null},
+  nearestDoor:()=>door,doors:[door],locationLabel:{},player:{pos:{x:1,z:0}}};
+ vm.runInNewContext(subject,scope);
+ scope.updateDoors();assert.equal(interaction.hidden,false);assert.equal(txt,'Geheimregal öffnen');
+ scope.updateDoors();assert.equal(writes,1);
+ scope.useDoor();assert.equal(door.open,true);scope.updateDoors();assert.equal(txt,'Regal schließen');
+ scope.seatedState={};scope.updateDoors();assert.equal(interaction.hidden,true);
+ scope.useDoor();assert.equal(door.open,true);
+});

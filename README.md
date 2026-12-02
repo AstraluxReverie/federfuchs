@@ -182,3 +182,8 @@ Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit
 - Die Schreibstube hat eine anklickbare Manuskriptmappe mit der vorhandenen Leseprobe. Die bisherige Veronimus-Spielfigur ist klar als nicht mit dem Vero-Chat verbunden gekennzeichnet.
 - Die öffentliche Straßenansicht, bestehende Kollisionen und die geheimen Räume bleiben erhalten. iPhone-Sichtprüfung beim Nutzer.
 - [Qualitätsmaßstab und Freigabecheck](docs/qualitaetsstandard.md)
+
+### 0.52 · Gehansicht auf dem iPhone
+- Nahe Aktionen liegen im Querformat zwischen, im Hochformat über den Richtungstasten. Die Werkzeugleiste lässt sich darüber scrollen.
+- Beim Sitzen verschwinden die Richtungstasten und die Türaktion. „Aufstehen“ bleibt sichtbar. Ausblenden, Wischen und Pinch-Zoom bleiben verfügbar.
+- Diese Version enthält keine Änderungen an Materialien, Licht, Bewohnern oder Raumgeometrie. Die iPhone-Sichtprüfung bleibt beim Nutzer.

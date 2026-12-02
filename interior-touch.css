@@ -12,13 +12,6 @@ body.quiet #quietExit{
   padding:0;border:0;margin:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%);
 }
 #mobileControls{display:none}
-@media (pointer:coarse),(hover:none){
-  body.walk #mobileControls{
-    display:flex;gap:4px;
-    padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));
-    bottom:calc(env(safe-area-inset-bottom) + 9px);
-  }
-}
 .directionPad{--pad-size:44px;display:grid;grid-template-columns:repeat(3,var(--pad-size));grid-template-rows:14px repeat(2,var(--pad-size));gap:2px;pointer-events:none}
 .directionPad .padLabel{grid-column:1/-1;text-align:center;align-self:center;color:#fff4d8;text-shadow:0 1px 5px #000,0 1px 2px #000;font:600 11px/1 Georgia,serif;letter-spacing:.065em}
 .directionPad button{
@@ -31,10 +24,6 @@ body.quiet #quietExit{
 .directionPad button[data-pad-direction="down"]{grid-area:3/2}
 .directionPad button[data-pad-direction="right"]{grid-area:3/3}
 .directionPad button.is-pressed{background:#54705a;border-color:#ffe0a2;color:#fff}
-@media (pointer:coarse),(hover:none){
-  body.walk #interactDoor,body.walk #quickStand{bottom:calc(env(safe-area-inset-bottom) + 124px)}
-}
-
 /* Quiet walking chrome. The tool rail remains one click away, not a second HUD. */
 body.walk #sceneStatus,body.walk #sceneWalkExit{display:none!important}
 body.walk #toolRail{
@@ -66,12 +55,57 @@ body.walk #hud.compactHud .card{
 }
 body.walk #drawerClose{min-width:44px;min-height:44px}
 body.walk #toolRail button:focus-visible,body.walk #drawerClose:focus-visible{outline:2px solid #ffe4a9;outline-offset:2px}
+/* Keep the middle of the scene free, respecting the cutout on either side. */
 @media (pointer:coarse),(hover:none){
-  body.walk #mobileControls{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  body.walk{
+    --walk-pad-width:136px; /* 3 × 44px targets + two 2px gaps */
+    --walk-pad-height:106px; /* 14px label + 2 × 44px targets + two 2px gaps */
+    --walk-edge:10px;
+    --walk-clearance:10px;
+    --walk-action-limit:220px;
+    --walk-left:max(var(--walk-edge),env(safe-area-inset-left));
+    --walk-right:max(var(--walk-edge),env(safe-area-inset-right));
+    --walk-bottom:calc(env(safe-area-inset-bottom) + var(--walk-edge));
+    --walk-center:calc(50% + (var(--walk-left) - var(--walk-right)) / 2);
+    --walk-corridor:calc(100dvw - var(--walk-left) - var(--walk-right) - 2 * var(--walk-pad-width) - 2 * var(--walk-clearance));
+  }
+  body.walk #mobileControls{
+    display:flex;box-sizing:border-box;gap:4px;
+    padding-left:var(--walk-left);padding-right:var(--walk-right);bottom:var(--walk-bottom);
+  }
   .directionPad button{
     border-color:#c3a46e75;border-radius:12px;
     background:#18222cd9;color:#f1e4ca;
   }
   .directionPad button.is-pressed{background:#405b59;border-color:#ffe0a2;color:#fff}
-  body.walk #interactDoor,body.walk #quickStand{box-sizing:border-box;min-height:44px;max-width:calc(100vw - 24px)}
+  body.walk #interactDoor,body.walk #quickStand{
+    left:var(--walk-center);
+    bottom:calc(var(--walk-bottom) + var(--walk-pad-height) + var(--walk-clearance));
+    box-sizing:border-box;min-height:44px;
+    max-width:min(var(--walk-action-limit),calc(100dvw - var(--walk-left) - var(--walk-right)));
+    background:#18222cf2;border:1px solid #c3a46e99;color:#fff4d8;
+    border-radius:12px;font-weight:600;white-space:normal;
+  }
+  /* Status messages sit above actions and never intercept a gesture or tap. */
+  body.walk #readHint{
+    left:var(--walk-center);
+    bottom:calc(var(--walk-bottom) + var(--walk-pad-height) + 77px);
+  }
+  body.walk.walk-seated #mobileControls{display:none!important}
+  body.walk.walk-seated #quickStand{bottom:var(--walk-bottom)}
+  body.walk.walk-seated #readHint{bottom:calc(var(--walk-bottom) + 77px)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:568px),
+       (hover:none) and (orientation:landscape) and (min-width:568px){
+  body.walk #interactDoor,body.walk #quickStand{
+    bottom:var(--walk-bottom);
+    max-width:min(var(--walk-action-limit),var(--walk-corridor));
+  }
+  body.walk #readHint{bottom:calc(var(--walk-bottom) + 77px)}
+  /* Side menu may scroll without blocking the thumb pads. */
+  body.walk #toolRail{
+    overflow:auto;scrollbar-width:none;overscroll-behavior:contain;
+    max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - var(--walk-bottom) - var(--walk-pad-height) - var(--walk-clearance));
+  }
+  body.walk #toolRail button{flex-shrink:0}
 }
