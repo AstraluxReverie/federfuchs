@@ -449,7 +449,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
   import {shopFinishChunks,reachesShopFixture} from "./shop-finish.mjs?v=048";
-  import {createLioResident} from "./lio-resident.js?v=047";
+  import {createLioResident} from "./lio-resident.js?v=049";
   import {smoothValue,lookDragDelta} from './smooth-input.mjs?v=044';
   import {createWalkPinch} from "./walk-zoom.mjs?v=042";
   import {createDirectionPress} from "./direction-pad.mjs?v=041";
@@ -3291,7 +3291,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=048',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=049',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

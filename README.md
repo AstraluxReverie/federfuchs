@@ -166,3 +166,9 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Erster zusammenhängender begehbarer Innenabschnitt im Erdgeschoss: durchgehende abgenutzte Dielen, Balken und Wandvertäfelung, holzgerahmte Regale mit Büchern, Bibliotheksleiter, Messingleuchten und ein mitternachtsblaues Sofa hinter dem rechten Schaufenster. Die vorhandenen warmen Lampen arbeiten mit kühlerem Fensterlicht.
 - Türen und Fenster, Lio und sein Tresen, das freigegebene Originalregal sowie die Treppenöffnungen und übrigen Räume bleiben erhalten. Für Sofa und Leiter sind die Hindernisgrenzen separat erfasst. Der gangbare Weg führt vom Eingang vor der Treppenöffnung nach links zur Theke.
 - Das Modell ist echte Geometrie, keine Fototapete. 453 geometrische Wegpunkte, Raummaße, GLB-Import und 28 technische Tests wurden geprüft. Die Renderansichten sind ein Modellcheck, keine iPhone-Aufnahmen. Hier beginnt der Innenausbau, nicht ein fertiges Haus oder eine neue Lesehöhle.
+
+## Version 0.49 – Licht und Auflage für Lio
+
+- Abgestufte blaue Iris mit dunklerem Rand und kleinem warmem Glanzpunkt. Feinere, unregelmäßig verteilte Stofffasern, weiterhin sichtbare Nähte und unveränderte Animationen.
+- Unter Pfoten und Schwanz liegt ein weicher, an die Kissenwölbung angepasster Kontaktschatten. Die vorhandene Leselampe erhellt den Tresenbereich schwach; der Schatten wird nicht angezeigt, wenn Lio am Kamin ist. Der Kontakt bleibt auch im Mobilmodus ohne dynamische Schattentextur sichtbar.
+- GLB, Lichtvergleich und technisch korrekte Auflage geprüft. Darstellung auf dem iPhone separat.

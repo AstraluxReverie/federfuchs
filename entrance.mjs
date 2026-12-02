@@ -222,5 +222,5 @@ addEventListener('pageshow',e=>{
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=048',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=049',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }

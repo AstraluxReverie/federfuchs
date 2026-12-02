@@ -1,4 +1,5 @@
 import {planLio} from './lio-behavior.mjs?v=043';
+import {createLioContact} from './lio-contact.mjs?v=049';
 
 function props(THREE,counter){
   const scene=new THREE.Group();
@@ -13,6 +14,7 @@ function props(THREE,counter){
   }
   const pad=mesh(new THREE.SphereGeometry(1,28,14),velvet,0,.047,-.045);
   pad.scale.set(.30,.055,.219);
+  const contact=createLioContact(THREE);contact.visible=false;scene.add(contact);
   const seam=mesh(new THREE.TorusGeometry(1,.018,6,40),seams,0,.038,-.045);
   seam.rotation.x=-Math.PI/2;seam.scale.set(.298,.217,.34);
   const lamp=new THREE.Group();lamp.name='Lios kleine Leselampe';lamp.position.set(.39,0,-.17);scene.add(lamp);
@@ -21,11 +23,12 @@ function props(THREE,counter){
   mesh(new THREE.ConeGeometry(.095,.12,24,1,true),shade,0,.31,0,lamp);
   mesh(new THREE.SphereGeometry(.052,12,8),new THREE.MeshBasicMaterial({color:0xe2a85c}),0,.28,0,lamp);
   mesh(new THREE.SphereGeometry(.013,10,6),brass,0,.373,0,lamp);
-  return scene;
+  const pool=new THREE.PointLight(0xffc690,.32,1.35,2);pool.position.set(-.024,.265,.022);lamp.add(pool);
+  return {scene,contact};
 }
 
 export function createLioResident(THREE,{house,counter,stove,louie}){
-  const desk=props(THREE,counter);
+  const {scene:desk,contact}=props(THREE,counter);
   const hearth=new THREE.Group();
   hearth.name='Lios Schlafplatz vor dem Kamin';hearth.position.set(-.56,.022,.73);
   hearth.rotation.y=.54;
@@ -42,6 +45,7 @@ export function createLioResident(THREE,{house,counter,stove,louie}){
     model.position.set(0,place==='fire'?0:.104,0);
     model.rotation.set(0,0,0);
     if(book)book.visible=place==='counter';
+    contact.visible=place==='counter';
     if(place==='fire'){
       stove.add(louie);louie.position.set(.47,.021,.84);louie.rotation.set(0,1.05,0);
     }else{
@@ -61,11 +65,11 @@ export function createLioResident(THREE,{house,counter,stove,louie}){
 
   async function load(){
     const {GLTFLoader}=await import('./vendor/loaders/GLTFLoader.js');
-    const gltf=await new GLTFLoader().loadAsync('./assets/lio-federfuchs.glb?v=047');
+    const gltf=await new GLTFLoader().loadAsync('./assets/lio-federfuchs.glb?v=049');
     const present=new Set(gltf.animations.map(a=>a.name));
     for(const n of ['Idle','Wave','Read','Sleep'])if(!present.has(n))throw Error('Missing Lio animation: '+n);
     model=gltf.scene;model.name='Lio';
-    desk.add(model);model.position.set(0,.104,0);
+    desk.add(model);model.position.set(0,.104,0);contact.visible=true;
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     mixer=new THREE.AnimationMixer(model);
     for(const clip of gltf.animations){
