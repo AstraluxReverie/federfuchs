@@ -322,7 +322,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.43 · Lio zieht ein</div>
+    <div id="sub">v0.44 · Ruhigere Gesten</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -449,6 +449,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
   import {createLioResident} from "./lio-resident.js?v=043";
+  import {smoothValue,lookDragDelta} from './smooth-input.mjs?v=044';
   import {createWalkPinch} from "./walk-zoom.mjs?v=042";
   import {createDirectionPress} from "./direction-pad.mjs?v=041";
   import * as THREE from 'three';
@@ -1794,11 +1795,18 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     const dir = new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch, player.yaw, 0, 'YXZ'));
     camera.lookAt(player.pos.clone().add(dir)); controls.target.copy(player.pos.clone().add(dir));
   }
-  let walkFov=45,overviewFov=45;
-  const walkPinch=createWalkPinch(()=>walkFov,lens=>{walkFov=lens;camera.fov=lens;camera.updateProjectionMatrix();});
+  let walkFov=45,walkFovTarget=45,overviewFov=45;
+  const reducedCameraMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const walkPinch=createWalkPinch(()=>walkFov,lens=>{walkFovTarget=lens;});
+  function updateWalkZoom(elapsedMs){
+    if(walkFov===walkFovTarget)return;
+    walkFov=reducedCameraMotion.matches?walkFovTarget:smoothValue(walkFov,walkFovTarget,elapsedMs,54,.025);
+    camera.fov=walkFov;
+    camera.updateProjectionMatrix();
+  }
   function setWalkMode(on){
     if(on!==walkMode){
-      if(on){overviewFov=camera.fov;camera.fov=walkFov;}
+      if(on){overviewFov=camera.fov;camera.fov=walkFov;walkFovTarget=walkFov;}
       else camera.fov=overviewFov;
       camera.updateProjectionMatrix();
     }
@@ -1827,7 +1835,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   renderer.domElement.addEventListener('pointerdown', ev=>{
     if(!walkMode) return;
     if(ev.pointerType==='touch'){
+      const alreadyPinching=walkPinch.locked();
       const pinching=walkPinch.down(ev.pointerId,ev.clientX,ev.clientY);
+      if(pinching&&!alreadyPinching)walkFovTarget=walkFov;
       try{renderer.domElement.setPointerCapture(ev.pointerId);}catch{}
       if(pinching){lookDrag.active=false;lookDrag.pointerId=null;return;}
     }
@@ -1844,8 +1854,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(!lookDrag.active||ev.pointerId!==lookDrag.pointerId)return;
     const dx = ev.clientX - lookDrag.lastX, dy = ev.clientY - lookDrag.lastY;
     lookDrag.lastX = ev.clientX; lookDrag.lastY = ev.clientY;
-    player.yaw -= dx * (ev.pointerType==='touch'?.0045:.004);
-    player.pitch -= dy * (ev.pointerType==='touch'?.0038:.0032);
+    const [yaw,pitch]=lookDragDelta(dx,dy,ev.pointerType==='touch');
+    player.yaw+=yaw;
+    player.pitch+=pitch;
     player.pitch = Math.max(-1.0, Math.min(.85, player.pitch));
   });
 
@@ -2122,7 +2133,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     requestAnimationFrame(animate);
     if(document.hidden){clock.getDelta();return;}
     const t = performance.now();
-    const dt = Math.min(.033, clock.getDelta());
+    const elapsed=clock.getDelta();
+    const dt=Math.min(.033,elapsed);
+    if(walkMode)updateWalkZoom(Math.min(100,elapsed*1000));
     visualTime+=dt;let distMoved=0;
     if(visualTime-lastPaint>=.075){paintRain(visualTime,visualTime-lastPaint);if(qualityEl.value!=='low'||Math.floor(visualTime*4)!==Math.floor(lastPaint*4))paintFire(visualTime);lastPaint=visualTime;}
     glow.intensity=stove.visible?2.15+.23*Math.sin(visualTime*4.1)+.16*Math.sin(visualTime*11.2)+.08*Math.sin(visualTime*17.1):0;
@@ -3196,7 +3209,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=043',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=044',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});

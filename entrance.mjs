@@ -1,4 +1,5 @@
 import { neutralLook, nudgeLook, sceneLayout, doorCenter } from './entrance-geometry.mjs?v=040';
+import {smoothValue,dragBeyondSlop,dragScale} from './smooth-input.mjs?v=044';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -9,18 +10,46 @@ const menu = byId('menu');
 const enter = byId('enter');
 const soundControl = byId('sound');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let look = {...neutralLook};
+let look = {...neutralLook}, shown = {...neutralLook}, viewWidth=0, viewHeight=0, dragX=1, dragY=1;
+let lookFrame=0,lastPaint=0;
 let pointer = null, dragged = false, entering = false, ready = false;
 let leavingTimer, navigationTimer;
 
 function draw(approach = false) {
-  if (!ready || !stage.clientWidth || !stage.clientHeight) return;
-  const g = sceneLayout(stage.clientWidth,stage.clientHeight,look);
-  scene.style.width = g.width+'px';
+  if (!ready || !viewWidth || !viewHeight) return;
+  const g = sceneLayout(viewWidth,viewHeight,shown);
   const zoom = approach ? 4.65 : g.look.zoom;
   const x = approach ? -(doorCenter.x-.5)*g.width*zoom : g.x;
   const y = approach ? -(doorCenter.y-.5)*g.height*zoom : g.y;
   scene.style.transform = 'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+zoom+')';
+}
+function measureStage(){
+  viewWidth=stage.clientWidth;
+  viewHeight=stage.clientHeight;
+  if(!viewWidth||!viewHeight)return;
+  const g=sceneLayout(viewWidth,viewHeight,neutralLook);
+  scene.style.width=g.width+'px';
+  dragX=dragScale(g.width,viewWidth);
+  dragY=dragScale(g.height,viewHeight);
+  draw(entering&&!reduce.matches);
+}
+function cancelLookFrame(){
+  if(lookFrame)cancelAnimationFrame(lookFrame);
+  lookFrame=0;lastPaint=0;
+}
+function requestLookFrame(){
+  if(!lookFrame&&ready&&!entering)lookFrame=requestAnimationFrame(paintLook);
+}
+function paintLook(now){
+  lookFrame=0;
+  if(!ready||entering){lastPaint=0;return;}
+  const elapsed=lastPaint?Math.min(64,now-lastPaint):1000/60;
+  const follow=pointer&&dragged?19:58;
+  lastPaint=now;
+  for(const axis of ['x','y'])shown[axis]=reduce.matches?look[axis]:smoothValue(shown[axis],look[axis],elapsed,follow,.0008);
+  draw();
+  if(shown.x!==look.x||shown.y!==look.y)requestLookFrame();
+  else lastPaint=0;
 }
 function status() {
   ready = picture.complete && picture.naturalWidth > 0;
@@ -28,18 +57,18 @@ function status() {
   nav.hidden = !ready;
   scene.hidden = !ready;
   byId('missing').hidden = ready;
-  draw();
+  measureStage();
 }
 if (picture.complete) status();
 else {
   picture.addEventListener('load',status,{once:true});
   picture.addEventListener('error',status,{once:true});
 }
-new ResizeObserver(() => draw(entering&&!reduce.matches)).observe(stage);
+new ResizeObserver(measureStage).observe(stage);
 function lookBy(dx,dy) {
   if(!ready||entering)return;
   look=nudgeLook(look,dx,dy);
-  draw();
+  requestLookFrame();
 }
 nav.querySelectorAll('[data-look]').forEach(button=>{
   button.addEventListener('click',()=>{
@@ -50,7 +79,7 @@ nav.querySelectorAll('[data-look]').forEach(button=>{
 byId('book').addEventListener('click',()=>menu.showModal());
 byId('reset').addEventListener('click',()=>{
   look={...neutralLook};
-  draw();
+  requestLookFrame();
   menu.close();
 });
 stage.addEventListener('pointerdown',e=>{
@@ -60,10 +89,15 @@ stage.addEventListener('pointerdown',e=>{
 });
 stage.addEventListener('pointermove',e=>{
   if(!pointer||e.pointerId!==pointer.id||entering)return;
-  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-  if(!dragged&&Math.hypot(dx,dy)<7)return;
-  if(!dragged){dragged=true;stage.setPointerCapture(e.pointerId);stage.classList.add('dragging');}
-  lookBy(-2*dx/stage.clientWidth,-2*dy/stage.clientHeight);
+  let dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+  if(!dragged){
+    [dx,dy]=dragBeyondSlop(dx,dy,7);
+    if(!dx&&!dy)return;
+    dragged=true;
+    try{stage.setPointerCapture(e.pointerId);}catch{}
+    stage.classList.add('dragging');
+  }
+  lookBy(-dx/dragX,-dy/dragY);
   pointer.x=e.clientX;
   pointer.y=e.clientY;
 });
@@ -151,6 +185,7 @@ function goInside(e){
   e.preventDefault();
   if(entering)return;
   entering=true;
+  cancelLookFrame();
   const target=e.currentTarget.href;
   document.body.classList.add('entering');
   byId('status').textContent='Das Antiquariat wird geöffnet.';
@@ -163,6 +198,7 @@ function goInside(e){
 }
 for(const link of [byId('door'),enter])link.addEventListener('click',goInside);
 addEventListener('pagehide',()=>{
+  cancelLookFrame();
   clearTimeout(timer);clearTimeout(leavingTimer);clearTimeout(navigationTimer);
   audible=false;syncSoundControl();
   audio?.close().catch(()=>{});
@@ -171,10 +207,12 @@ addEventListener('pagehide',()=>{
 addEventListener('pageshow',e=>{
   if(!e.persisted)return;
   entering=false;dragged=false;pointer=null;
+  stage.classList.remove('dragging');
+  shown={...look};
   document.body.classList.remove('entering','leaving');
   byId('status').textContent='';
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=043',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=044',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }

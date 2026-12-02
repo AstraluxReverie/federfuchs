@@ -9,9 +9,7 @@ h1{font-size:clamp(.94rem,4.35vw,2.3rem);line-height:1.2;font-weight:500;white-s
 #stage{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1672/941;max-height:calc(100dvh - 163px);min-height:200px;background:#1f1821;border:1px solid var(--edge);border-radius:8px;touch-action:pan-y}
 #stage.ready{touch-action:none;cursor:grab}
 #stage.dragging{cursor:grabbing}
-#scene{position:absolute;left:50%;top:50%;width:132.775%;aspect-ratio:2220/1290;margin:0;transform:translate(-50%,-50%);transform-origin:center}
-#stage.ready #scene{transition:transform .32s ease-out}
-#stage.dragging #scene{transition:none}
+#scene{position:absolute;left:50%;top:50%;width:132.775%;aspect-ratio:2220/1290;margin:0;transform:translate(-50%,-50%);transform-origin:center;will-change:transform}
 #panorama{width:100%;height:auto;display:block;pointer-events:none;user-select:none}
 .door{position:absolute;left:50.6306%;top:52.5581%;width:6.0360%;height:19.3798%;border-radius:48% 48% 3px 3px/18% 18% 3px 3px;perspective:480px;cursor:pointer;z-index:2}
 .door:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #fff4bf;outline-offset:3px}
