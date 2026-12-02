@@ -97,3 +97,13 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - /mnt/data/federfuchs-aussenwelt-korrigiert.html
 - /mnt/data/federfuchs-aussenwelt.html
 - Freigegebene Panorama-Bildgeneration: ac50853c-1e5b-40dd-93ca-80f2e95b18f0; isolierte Hausvorlage: fae2a08f-22f5-4fdb-a678-a838d5f0b8a2. IDs sind Wiederauffindehinweise, keine öffentlichen Asset-URLs. Originaldateien im neuen Chat ggf. erneut beschaffen.
+
+## Version 0.39 – Wieder vor der Tür
+
+- Das gesicherte Fassadenmotiv ist wieder als lokales WebP hinterlegt. Die goldenen Pfeile und das Buchsymbol sind separat hinterlegt, damit sie an ihrem Platz bleiben, während sich das Bild bewegt.
+- Der Schriftzug lautet „Zum träumenden Federfuchs“. Die vorhandene Fassadenansicht mit Gasse, Pflaster und blauem Sofa bildet die Grundlage; die Reparatur betrifft den Schriftzug und die alten Retuschestellen.
+- Die Tür animiert den aus der Fassade gewonnenen Flügel und öffnet anschließend den tatsächlich vorhandenen 3D-Verkaufsraum im Gehmodus. Der kurze Blick hinter den Flügel ist ein statischer Bildausschnitt. Der Eingangslink funktioniert auch ohne JavaScript oder bei einem Bildfehler.
+- Der Straßenblick ist gerichtet und auf den Bildausschnitt beschränkt, kein 360°-Panorama. Pfeile, Tastatur, Wischen, Buchmenü, Zentrierung und freiwillige Geräuschkulisse sind getrennt. Das Hochformat nutzt einen größeren, zur Fassade ausgerichteten Ausschnitt.
+- Das registrierte Originalregal liegt bereits als vollständiges GLB v2 im Repository. Keine neue Wendeltreppe und keine Änderung am Grundriss oder an der Möblierung.
+- Technisch: `node --test tests/eingang.test.mjs`, Syntaxprüfungen, Bildformate und ein abgeglichener Release-Cache v039. Browser- und Sichtabnahme auf dem iPhone bleiben offen.
+- Nächste Arbeiten: zusätzliche echte Bildinformation außerhalb des bestehenden Straßenbilds; finaler Fassadenabgleich mit der Innenwelt; Podeste, Durchgänge und geplante Treppe mit integriertem Bücherregal.
