@@ -1,5 +1,5 @@
 import { neutralLook, nudgeLook, sceneLayout, doorCenter } from './entrance-geometry.mjs?v=040';
-import {smoothValue,dragBeyondSlop,dragScale} from './smooth-input.mjs?v=044';
+import {smoothValue,dragBeyondSlop,dragScale,captureEndedAtOwner} from './smooth-input.mjs?v=045';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -83,7 +83,7 @@ byId('reset').addEventListener('click',()=>{
   menu.close();
 });
 stage.addEventListener('pointerdown',e=>{
-  if(!ready||entering||!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+  if(!ready||entering||!e.isPrimary||(e.pointerType!=='touch'&&e.button!==0)||e.target.closest('button'))return;
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
   dragged=false;
 });
@@ -108,7 +108,7 @@ function stop(e){
 }
 stage.addEventListener('pointerup',stop);
 stage.addEventListener('pointercancel',stop);
-stage.addEventListener('lostpointercapture',stop);
+stage.addEventListener('lostpointercapture',e=>{if(captureEndedAtOwner(e,stage,pointer?.id))stop(e);});
 stage.addEventListener('click',e=>{
   if(dragged&&e.detail!==0&&e.target.closest('#door')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
@@ -214,5 +214,5 @@ addEventListener('pageshow',e=>{
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=044',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=045',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }

@@ -15,3 +15,8 @@ export function dragBeyondSlop(dx,dy,threshold){
 export function dragScale(sceneSize,viewport){
   return Math.max(72,(sceneSize-viewport)/2);
 }
+export function captureEndedAtOwner(event,owner,pointerId){
+  // Touch assigns implicit capture to the touched child. Moving capture to
+  // the stage raises a bubbling lostpointercapture on that child, not on us.
+  return pointerId!=null&&event.pointerId===pointerId&&event.target===owner;
+}

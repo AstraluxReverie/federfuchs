@@ -25,3 +25,13 @@ test('Street swipe uses cached size and paints once per animation frame',async()
  assert.doesNotMatch(input,/clientWidth|clientHeight|style\./);
  assert.match(exterior,/requestAnimationFrame\(paintLook\)/);
 });
+test('Touch-Wisch kann Capture vom Bild übernehmen, ohne den Zug zu beenden',async()=>{
+ const {captureEndedAtOwner}=await import('../smooth-input.mjs');
+ const stage={},figure={},door={};
+ assert.equal(captureEndedAtOwner({target:figure,pointerId:4},stage,4),false);
+ assert.equal(captureEndedAtOwner({target:door,pointerId:4},stage,4),false);
+ assert.equal(captureEndedAtOwner({target:stage,pointerId:15},stage,4),false);
+ assert.equal(captureEndedAtOwner({target:stage,pointerId:4},stage,4),true);
+ const exterior=readFileSync(new URL('../entrance.mjs',import.meta.url),'utf8');
+ assert.match(exterior,/if\(captureEndedAtOwner\(e,stage,pointer\?\.id\)\)stop\(e\)/);
+});

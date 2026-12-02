@@ -143,3 +143,9 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Vor dem Laden wird die Bildposition einmal pro Animationsframe nachgeführt. Die Bühnengröße wird nur bei Größenänderungen gelesen. Kurze ungewollte Fingerbewegungen beim Antippen werden abgefangen. Richtungstasten und Türanimation bleiben erhalten.
 - Im Gehmodus setzt der Zwei-Finger-Zoom ein Ziel für den Bildwinkel. Die Kamera nähert sich ihm gleichmäßig im Renderzyklus an, ohne die Figur zu verschieben. Wischen zum Umsehen ist für Touch auf beiden Achsen umgedreht; Maus und Richtungstasten bleiben unverändert.
 - 21 technische Tests prüfen unter anderem Übergänge, Richtungen und Bildgrenzen. Die tatsächliche Flüssigkeit auf dem iPhone wird getrennt beurteilt.
+
+## Version 0.45 – Plüschfell und durchgängiges Wischen
+
+- Lios 3D-Modell wurde näher an das originale Federfuchs-Pet gebracht: breite Wangen, kürzere Pfoten, größere blaue Ohrspitzen, matte mitternachtsblaue Stoffaugen und deutliche Nähte. Die elfenbeinfarbene Stoffoberfläche nutzt zwei aus der Vorlage abgeleitete Faserkarten und feine modellierte Fasern. Es bleibt ein echtes 3D-Modell mit eigenen Konturen und eigenem Licht.
+- Die vier Animationen und beide Plätze im Haus bleiben erhalten. Blender-Reimport, Three.js-Lader und alle Webtests sind bestanden.
+- Draußen darf der Browser den Wischkontakt vom Bild oder der Tür an die Szene übergeben, ohne dass ein Ereignis des ursprünglichen Elements den Zug nach wenigen Pixeln beendet.
