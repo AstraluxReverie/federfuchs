@@ -124,22 +124,22 @@ export const ANCHOR_PLAN={
   "111": {
     "floor": "OG",
     "position": [
-      5.45,
+      7.04,
       5.275,
-      0.42
+      -1.5
     ],
-    "yawDegrees": 90,
+    "yawDegrees": 180,
     "status": "proposed",
     "parentAsset": null
   },
   "112": {
     "floor": "OG",
     "position": [
-      5.45,
+      7.49,
       6.775,
-      0.45
+      -1.65
     ],
-    "yawDegrees": 90,
+    "yawDegrees": 180,
     "status": "proposed",
     "parentAsset": "111"
   },
@@ -172,16 +172,16 @@ export const ANCHOR_PLAN={
       5.28,
       3.65
     ],
-    "yawDegrees": 0,
+    "yawDegrees": -90,
     "status": "proposed",
     "parentAsset": null
   },
   "116": {
     "floor": "OG",
     "position": [
-      6.5,
+      7.91,
       5.275,
-      1.05
+      0.54
     ],
     "yawDegrees": 0,
     "status": "proposed",

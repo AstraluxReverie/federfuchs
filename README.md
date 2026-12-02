@@ -192,3 +192,8 @@ Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit
 - Beim ersten Ausblenden zeigt ein abklingender Hinweis kurz, wie die Steuerung wieder eingeblendet wird. Danach bleibt die Ansicht vollständig frei.
 - Tippen in die Szene und Escape holen die Steuerung zurück. Beim Wiederherstellen kehrt der Tastaturfokus zur ursprünglichen Schaltfläche zurück.
 - Nur Bedienung geändert; Modelle, Beleuchtung und Materialien unverändert.
+
+### 0.54 · Begehbare Lesehöhle
+- Der Zugang liegt in der Schreibstube im Obergeschoss: Das Bücherregal sitzt auf einem beweglichen Scharnier in einer echten Wandöffnung. In der Nähe über „Geheimregal öffnen“ oder **E** öffnen und zu Fuß durchgehen. Der Badezimmerdurchgang wurde geschlossen.
+- Eigenes Bücherregal, Rundfenster mit Bleiruten, Steinverkleidung am Kamin, blaues Sofa mit Blick zum Kamin und ein benutzbarer Lesetisch. Die vorhandenen Lauf-, Lese- und Sitzfunktionen bleiben erhalten.
+- Direktstart: `interior.html?v=054&raum=lesehoehle`. Die öffentliche 3D-Szene ist ein eigenständiges Modell, sie liest keinen privaten Kaminabend-Spielstand.

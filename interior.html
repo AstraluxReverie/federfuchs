@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=053">
+</style><link rel="stylesheet" href="interior-touch.css?v=054">
 </head>
 <body>
 <div id="app"></div>
@@ -467,6 +467,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   import {streetDetails,BOOK_WORLD,photoDimensions} from './world-details.js';
   import {GARDEN,shopDomain,gardenBlocked} from './garden-plan.js';
   import {buildGarden} from './garden-scene.js';
+  import {NOOK,NOOK_OBSTACLES,entryArea,isInNook} from './nook-plan.mjs';
 
   const loading = document.getElementById('loading');
   const error = document.getElementById('error');
@@ -890,8 +891,12 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     const innerRing=addMesh(new THREE.CylinderGeometry(r-.09,r-.09,.21,64,1,true),windowSeal,0,0,0,g);innerRing.rotation.x=Math.PI/2;innerRing.material.side=THREE.DoubleSide;
     const glass=addMesh(new THREE.CylinderGeometry(r-.13,r-.13,.014,64),windowGlass,0,0,0,g,false,false);glass.rotation.x=Math.PI/2;glass.renderOrder=2;
     const rain=addMesh(new THREE.CircleGeometry(r-.13,64),rainMat,0,0,-.015,g,false,false);rain.renderOrder=3;
-    addMesh(new THREE.BoxGeometry(.065,r*1.77,.09),windowWood,0,0,.035,g);
-    addMesh(new THREE.BoxGeometry(r*1.77,.065,.09),windowWood,0,0,.035,g);
+    addMesh(new THREE.TorusGeometry(r*.39,.031,7,30),windowWood,0,-r*.055,.045,g);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3+.26;
+      const p=[new THREE.Vector3(Math.cos(a)*r*.36,-r*.055+Math.sin(a)*r*.36,.044),new THREE.Vector3(Math.cos(a+.13)*r*.60,Math.sin(a+.13)*r*.60,.044),new THREE.Vector3(Math.cos(a+.07)*r*.875,Math.sin(a+.07)*r*.875,.044)];
+      addMesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(...p),10,.022,6,false),windowWood,0,0,0,g);
+    }
     return g;
   }
 
@@ -1062,12 +1067,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     const axis=options.axis||'x',secret=!!options.secret;
     const g=new THREE.Group();g.position.set(axis==='z'?x-.62:x,y+.175,axis==='z'?z:z-.62);house.add(g);
     const leaf=axis==='z'?addMesh(new THREE.BoxGeometry(1.24,2.16,.095),woodMat,.62,1.08,0,g):addMesh(new THREE.BoxGeometry(.095,2.16,1.24),woodMat,0,1.08,.62,g);
-    if(secret){leaf.visible=false;const shelf=bookShelf(0,0,.61,1.20,2.13,.24,g);shelf.rotation.y=-Math.PI/2;}
+    if(secret){leaf.visible=false;const shelf=axis==='z'?bookShelf(.61,0,0,1.20,2.13,.24,g):bookShelf(0,0,.61,1.20,2.13,.24,g);shelf.rotation.y=axis==='z'?Math.PI:-Math.PI/2;}
     
     if(!secret){
       if(axis==='z'){addMesh(new THREE.BoxGeometry(1.16,.09,.12),darkMat,.61,.15,0,g);for(const side of [-1,1])addMesh(new THREE.SphereGeometry(.045,12,10),brassMat,1.07,1.02,side*.095,g);}
       else{addMesh(new THREE.BoxGeometry(.12,.09,1.22),darkMat,0,.15,.61,g);for(const side of [-1,1])addMesh(new THREE.SphereGeometry(.045,12,10),brassMat,side*.095,1.02,1.07,g);}
-    }else addMesh(new THREE.SphereGeometry(.038,10,8),brassMat,-.16,1.08,1.07,g);
+    }else if(axis==='z'){for(const side of [-1,1])addMesh(new THREE.SphereGeometry(.038,10,8),brassMat,1.07,1.08,side*.15,g);}
+    else addMesh(new THREE.SphereGeometry(.038,10,8),brassMat,-.16,1.08,1.07,g);
     const floor=baseByFloor.indexOf(y),side=options.side||null;wallAttachment(g,floor,side,'door');
     wallAttachment(axis==='z'?addMesh(new THREE.BoxGeometry(1.42,.085,.30),woodMat,x,y+2.31,z):addMesh(new THREE.BoxGeometry(.30,.085,1.42),woodMat,x,y+2.31,z),floor,side,'door');
     for(const offset of [-.65,.65])wallAttachment(axis==='z'?addMesh(new THREE.BoxGeometry(.095,2.35,.30),woodMat,x+offset,y+1.175,z):addMesh(new THREE.BoxGeometry(.30,2.35,.095),woodMat,x,y+1.175,z+offset),floor,side,'door');
@@ -1196,12 +1202,14 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   partitionX(-3.0,levels.upper,plasterMat,[-4.15,1.85]);
   partitionX(2.9,levels.upper,plasterMat,[-4.15,.15]);
   wall(5.825,H,.22,plasterMat,-5.9125,levels.upper+H/2,.8);
-  wall(5.925,H,.22,plasterMat,5.8625,levels.upper+H/2,-1.5);
-  // Continuous bathroom partition with a bookshelf fitted into the actual doorway.
-  wall(.20,H,4.00,plasterMat,5.45,levels.upper+H/2,3.08);
-  wall(.20,H,1.15,plasterMat,5.45,levels.upper+H/2,-.815);
-  wall(.20,H-2.35,1.32,plasterMat,5.45,levels.upper+2.35+(H-2.35)/2,.42);
-  const secretDoor=makeDoor(5.45,levels.upper,.42,{secret:true});
+  // The upstairs writing studio leads directly to the Lesehöhle through its
+  // hinged bookshelf. The bathroom's side wall is now continuous.
+  const [nookX,nookWall]=NOOK.door;
+  for(const [a,b] of [[2.9,nookX-.66],[nookX+.66,8.825]])
+    wall(b-a,H,.22,plasterMat,(a+b)/2,levels.upper+H/2,nookWall);
+  wall(1.32,H-2.35,.22,plasterMat,nookX,levels.upper+(H+2.35)/2,nookWall);
+  wall(.20,H,6.64,plasterMat,5.45,levels.upper+H/2,1.78);
+  const secretDoor=makeDoor(nookX,levels.upper,nookWall,{secret:true,axis:'z'});
   // Separate WC at the far end of the bathroom, with a real cross-wall door.
   wall(.63,H,.19,plasterMat,3.215,levels.upper+H/2,3.50);
   wall(.60,H,.19,plasterMat,5.15,levels.upper+H/2,3.50);
@@ -1250,7 +1258,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const hiddenShelf = {group:secretDoor.g};
   // Window positioned by facade registry.
   // Sofa geometry is built below as individual upholstered components.
-  const clockStand=table(6.05,levels.upper+.175,3.92,.46,.46,.51);
+  const clockStand=table(NOOK.clock[0],levels.upper+.175,NOOK.clock[1],.46,.46,.51);
+  const nookBooks=bookShelf(NOOK.library[0],levels.upper+.175,NOOK.library[1],1.96,3.31,.43);nookBooks.rotation.y=Math.PI;nookBooks.userData.editLabel='Bibliothek der Lesehöhle';
 
   rug(7.03, levels.upper+.19, 2.45, 2.7, 2.4);
   lamp(6.25, levels.upper+3.25, 2.65, 0xffd5a4, 1.65, 6);
@@ -1290,7 +1299,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   blanketGeo.computeVertexNormals();
   const blanket=addMesh(blanketGeo,cloth,7.12,levels.upper+.77,2.93);blanket.rotation.x=-Math.PI/2;
   const sofaParts=house.children.slice(sofaStart);for(const child of sofaParts)child.position.x+=.78;
-  const editableSofa=new THREE.Group();editableSofa.position.set(7.03,sy+.175,2.5);house.add(editableSofa);house.updateMatrixWorld(true);for(const child of sofaParts)editableSofa.attach(child);markEditable(editableSofa,'sofa','Blaues Chesterfield-Sofa');
+  const editableSofa=new THREE.Group();editableSofa.position.set(7.03,sy+.175,2.5);house.add(editableSofa);house.updateMatrixWorld(true);for(const child of sofaParts)editableSofa.attach(child);editableSofa.position.x=NOOK.sofa[0];editableSofa.position.z=NOOK.sofa[1];editableSofa.rotation.y=-Math.PI/2;markEditable(editableSofa,'sofa','Blaues Chesterfield-Sofa');
   // decorative cat-like fox sign on shop rear? small logo suggestion
   // The wall-mounted shop sign replaces the decorative floating placeholder.
 
@@ -1304,7 +1313,20 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     for(const x of [-7.5,-5,-3.2,3.2,5,7.5])wallAttachment(addMesh(new THREE.BoxGeometry(.19,.22,D-.4),woodMat,x,wallExtent(y+H/2,H).top-.11,0),baseByFloor.indexOf(y),null,'ceiling');
     wallAttachment(addMesh(new THREE.BoxGeometry(W-.4,.24,.2),woodMat,0,wallExtent(y+H/2,H).top-.12,-D/2+.22),baseByFloor.indexOf(y),'back','ceiling');
   }
-  const stove=new THREE.Group();stove.position.set(7.85,levels.upper+.18,3.65);house.add(stove);
+  const stove=new THREE.Group();stove.position.set(NOOK.hearth[0],levels.upper+.18,NOOK.hearth[1]);stove.rotation.y=-Math.PI/2;house.add(stove);
+  // Feuerstelle aus warmem Stein: free-standing surround with a real open front.
+  const hearthAsh=new THREE.MeshStandardMaterial({color:0x49332b,roughness:.99});
+  const hearthBrick=[0x64473c,0x76584b,0x6a4e42,0x584139].map(color=>new THREE.MeshStandardMaterial({color,roughness:.91}));
+  addMesh(new THREE.BoxGeometry(1.49,.12,1.07),hearthAsh,0,.02,.08,stove);
+  addMesh(new THREE.BoxGeometry(1.30,1.17,.23),hearthAsh,0,.62,-.34,stove);
+  for(let row=0;row<5;row++)for(const side of [-1,1]){
+    const a=hearthBrick[(row+(side>0?2:0))%hearthBrick.length];
+    addMesh(new THREE.BoxGeometry(.30,.195,.63),a,side*.515,.16+row*.207,-.038,stove);
+  }
+  addMesh(new THREE.BoxGeometry(1.13,.175,.42),hearthBrick[1],0,1.10,.061,stove);
+  addMesh(new THREE.BoxGeometry(1.48,.10,.76),woodMat,0,1.259,.044,stove);
+  for(let r=0;r<4;r++)for(let c=0;c<3;c++)
+    addMesh(new THREE.BoxGeometry(.227,.13,.28),hearthBrick[(r+c*3)%4],.235*(c-1),1.38+r*.137,-.17,stove);
   addMesh(new THREE.BoxGeometry(.65,.87,.58),ironMat,0,.55,0,stove);
     // Glazed stove door with a small animated ember/fire texture.
   addMesh(new THREE.BoxGeometry(.51,.46,.035),darkMat,0,.55,.307,stove);
@@ -1319,15 +1341,15 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   addMesh(new THREE.CylinderGeometry(.09,.09,3.56,16),ironMat,0,2.63,0,stove);
   addMesh(new THREE.BoxGeometry(.83,.075,.74),stoneMat,0,.02,0,stove);
   const glow=new THREE.PointLight(0xff9a40,2.4,4);glow.position.set(0,.6,.45);stove.add(glow);
-  const readingTable=table(6.50,levels.upper+.175,1.05,.76,.55,.53);readingTable.userData.editLabel='Lesetisch';const teaMugStart=house.children.length;
-  for(const x of [6.30,6.65]){
+  const readingTable=table(NOOK.table[0],levels.upper+.175,NOOK.table[1],.76,.55,.53);readingTable.userData.editLabel='Lesetisch';const teaMugStart=house.children.length;
+  for(const x of [NOOK.table[0]-.20,NOOK.table[0]+.15]){
     const mugMat=new THREE.MeshStandardMaterial({color:0xd3c4ae,roughness:.4});
-    addMesh(new THREE.CylinderGeometry(.095,.075,.13,20),mugMat,x,levels.upper+.82,1.20);
-    addMesh(new THREE.TorusGeometry(.052,.017,8,16),mugMat,x+.095,levels.upper+.83,1.20);
+    addMesh(new THREE.CylinderGeometry(.095,.075,.13,20),mugMat,x,levels.upper+.82,NOOK.table[1]+.15);
+    addMesh(new THREE.TorusGeometry(.052,.017,8,16),mugMat,x+.095,levels.upper+.83,NOOK.table[1]+.15);
   }
   const readingMugs=house.children.slice(teaMugStart);
   // Open book placed on the sofa-side table, not a floating prop.
-  const openBook=new THREE.Group();openBook.position.set(6.51,levels.upper+.75,.89);openBook.rotation.y=.15;house.add(openBook);
+  const openBook=new THREE.Group();openBook.position.set(NOOK.table[0]+.01,levels.upper+.75,NOOK.table[1]-.16);openBook.rotation.y=.15;house.add(openBook);
   addMesh(new THREE.BoxGeometry(.31,.035,.21),darkMat,0,0,0,openBook);
   for(const side of [-1,1]){
     const page=addMesh(new THREE.BoxGeometry(.145,.026,.194),paperMat,side*.074,.026,0,openBook);page.rotation.z=side*-.08;
@@ -1460,7 +1482,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   function cup(g,x,z,mat){lathe(g,[[0,0],[.046,0],[.052,.012],[.059,.086],[.054,.092],[.050,.085],[.043,.015],[0,.012]],mat,x,0,z);const handle=addMesh(new THREE.TorusGeometry(.03,.007,8,20),mat,x+.06,.054,z,g);addMesh(new THREE.CylinderGeometry(.048,.048,.002,22),new THREE.MeshStandardMaterial({color:0x55341f,roughness:.23}),x,.064,z,g);}
   cup(tea,.33,.16,ivory);cup(tea,.08,.21,ivory);
   // Reading corner: a brass clock and spectacles on a closed volume.
-  const clockObj=artifact('mantelclock','Die Uhr in der Lesehöhle','Eine kleine mechanische Uhr mit römischem Zifferblatt. Ob sie wirklich richtig geht, ist eine andere Frage.',6.05,levels.upper+.72,3.92,.08);
+  const clockObj=artifact('mantelclock','Die Uhr in der Lesehöhle','Eine kleine mechanische Uhr mit römischem Zifferblatt. Ob sie wirklich richtig geht, ist eine andere Frage.',NOOK.clock[0],levels.upper+.72,NOOK.clock[1],.08);
   addMesh(new THREE.BoxGeometry(.32,.055,.17),woodMat,0,.027,0,clockObj);
   const caseM=addMesh(new THREE.CylinderGeometry(.135,.135,.095,32),woodMat,0,.183,0,clockObj);caseM.rotation.x=Math.PI/2;
   const dial=printTexture(256,256,(c,w,h)=>{c.fillStyle='#e4d2ad';c.fillRect(0,0,w,h);c.textAlign='center';c.textBaseline='middle';c.fillStyle='#3c2e24';c.font='22px Georgia';const roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];for(let i=0;i<12;i++){const a=i*Math.PI/6;c.fillText(roman[i],128+93*Math.sin(a),128-93*Math.cos(a));}c.strokeStyle='#32291e';c.lineWidth=5;c.beginPath();c.moveTo(128,128);c.lineTo(83,91);c.moveTo(128,128);c.lineTo(190,113);c.stroke();});
@@ -1767,7 +1789,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     shop:{pos:new THREE.Vector3(0, elevations[1]+1.65, 3.95), yaw:0},
     upper:{pos:new THREE.Vector3(-1.43, elevations[2]+1.65, 3.9), yaw:0},
     cellar:{pos:new THREE.Vector3(0, elevations[0]+1.65, 3.95), yaw:0},
-    nook:{pos:new THREE.Vector3(5.89, elevations[2]+1.65, 1.58), yaw:-1.15},
+    nook:{pos:new THREE.Vector3(NOOK.spawn[0], elevations[2]+1.65, NOOK.spawn[1]), yaw:Math.PI},
     garden:{pos:new THREE.Vector3(...GARDEN.spawn),yaw:0},
   };
   let roomFocus=null;
@@ -1926,7 +1948,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   obstacle(2,4.70,2.68,.94,1.16);obstacle(2,4.25,1,.9,.55);obstacle(2,5.5,-2.92,1.9,.85);obstacle(2,5.15,-2.05,.58,.58);obstacle(2,7.87,-4.65,1.81,.60);
   obstacle(2,-8.08,-.10,.73,1.36);obstacle(2,-7.52,4.35,1.85,.74);obstacle(2,4.22,4.28,.48,.66);obstacle(2,-8.05,1.38,.34,.34);
   obstacle(0,-8.05,-.10,.70,1.32);
-  obstacle(2,7.03,2.5,2.72,1.20);obstacle(2,7.85,3.65,.83,.74);obstacle(2,6.50,1.05,.76,.55);obstacle(2,6.05,3.92,.46,.46);
+  for(const [x,z,w,d] of NOOK_OBSTACLES)obstacle(2,x,z,w,d);
   const RADIUS=.19;
   let shopFinish=null;
   function shopFinishCollides(x,z){return Boolean(shopFinish)&&reachesShopFixture(x,z,RADIUS,shopFinish.parts.ShopLibraryLadder.visible);}
@@ -1940,7 +1962,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     return doors.some(d=>{
       if(Math.abs(elevations[floor]-d.floor-.175)>.02)return false;
       const dx=x-d.g.position.x,dz=z-d.g.position.z,a=d.g.rotation.y,c=Math.cos(a),sn=Math.sin(a),lx=c*dx-sn*dz,lz=sn*dx+c*dz;
-      return d.axis==='z'?lx>-.04-RADIUS&&lx<1.22+RADIUS&&Math.abs(lz)<.09+RADIUS:lz>-.04-RADIUS&&lz<1.22+RADIUS&&Math.abs(lx)<(d.secret?.18:.09)+RADIUS;
+      return d.axis==='z'?lx>-.04-RADIUS&&lx<1.22+RADIUS&&Math.abs(lz)<(d.secret?.18:.09)+RADIUS:lz>-.04-RADIUS&&lz<1.22+RADIUS&&Math.abs(lx)<(d.secret?.18:.09)+RADIUS;
     });
   }
   function moveNav(n,x,z,dx,dz,collision=solid){
@@ -1967,6 +1989,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     result=moveNav(navigation,result.x,result.z,0,dz);
     player.pos.set(result.x,result.height+1.65,result.z);
     if(navigation.floor===1&&navigation.flight===null){if(result.z<-5.55)currentArea='garden';else if(currentArea==='garden')currentArea='shop';}
+    if(navigation.floor===2&&navigation.flight===null){if(isInNook(result.x,result.z))currentArea='nook';else if(currentArea==='nook')currentArea='upper';}
   }
   const interaction=document.createElement('button');interaction.id='interactDoor';interaction.setAttribute('aria-keyshortcuts','E');interaction.textContent='Tür öffnen';interaction.hidden=true;document.body.appendChild(interaction);
   const locationLabel=document.createElement('div');locationLabel.id='floorLabel';locationLabel.hidden=true;document.body.appendChild(locationLabel);
@@ -1983,7 +2006,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       if(interaction.textContent!==label)interaction.textContent=label;
     }
     locationLabel.hidden=!walkMode;
-    if(walkMode)locationLabel.textContent=navigation.flight!==null?'Treppenhaus':navigation.floor===1&&player.pos.x>5.34&&player.pos.x<8.16&&player.pos.z<-13.52&&player.pos.z>-15.81?'Gartenhaus':navigation.floor===1&&player.pos.z<-5.55?'Privater Garten':['Keller','Antiquariat','Wohnung'][navigation.floor];
+    if(walkMode)locationLabel.textContent=navigation.flight!==null?'Treppenhaus':navigation.floor===1&&player.pos.x>5.34&&player.pos.x<8.16&&player.pos.z<-13.52&&player.pos.z>-15.81?'Gartenhaus':navigation.floor===1&&player.pos.z<-5.55?'Privater Garten':navigation.floor===2&&isInNook(player.pos.x,player.pos.z)?'Geheime Lesehöhle':['Keller','Antiquariat','Wohnung'][navigation.floor];
   }
 
   // A touch of hidden movement on the secret shelf
@@ -2075,7 +2098,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     }
     const bookHit=ray.intersectObjects(pickableBooks,false).find(visibleHit);
     const propHit=ray.intersectObjects(inspectables,true).find(visibleHit);
-    const hit=bookHit&&(!propHit||bookHit.distance<=propHit.distance+.04)?bookHit:propHit;
+    const isSecretShelfHit=hit=>{for(let o=hit?.object;o;o=o.parent)if(o===secretDoor.g)return true;return false;};
+    const hit=isSecretShelfHit(propHit)?propHit:bookHit&&(!propHit||bookHit.distance<=propHit.distance+.04)?bookHit:propHit;
     if(!hit){if(walkMode){const candidate=ray.intersectObjects(editItems.filter(e=>e.kind==='chair'||e.kind==='sofa').map(e=>e.o),true).find(visibleHit);if(candidate&&candidate.distance<2.4){for(let o=candidate.object;o;o=o.parent){const e=editItems.find(v=>v.o===o&&(v.kind==='chair'||v.kind==='sofa'));if(e){offerSeat(e);break;}}}}return;}
     if(walkMode&&hit.distance>3.0){flashHint('Geh etwas näher heran.');return;}
     // Prevent selecting through opaque geometry. Gold spine decorations may sit just ahead of a book.
@@ -3348,9 +3372,10 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=053',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=054',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
-  if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
+  const initialArea=entryArea(location.search);
+  if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});
   animate();
   installShopFinish();

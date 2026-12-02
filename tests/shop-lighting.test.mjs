@@ -35,7 +35,7 @@ test('the door-entry document installs the local finish on the GLB and uses the 
   assert.match(html,/installShopFloorFinish\(THREE,parts\.ShopFloorboards\)/);
   assert.match(html,/shopWindowLight\.intensity\+=/);
   assert.match(html,/if\(p\.shopFinish\)/);
-  assert.match(html,/entry'\)===\x27door\x27/);
+  assert.match(html,/const initialArea=entryArea\(location.search\)/);
   assert.equal((html.match(/new THREE\.SpotLight/g)||[]).length,1);
 });
 test('the actual GLB keeps its positions, index, grain and normal map after applying the packed finish',async()=>{
