@@ -130,3 +130,10 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 
 - In Arbeit: Lio als animiertes 3D-Modell, mit Begrüßung und Lesen am Tresen sowie einem abendlichen Schlafplatz bei Louie am Kamin.
 - Spätere Ideen, noch nicht umgesetzt: selbstständig zwischen den Regalen und zur Schreibstube gehen und auf gefundene Bücher aufmerksam machen.
+
+## Version 0.43 – Lio zieht ein
+
+- Lio ist ein eigenständiges, texturiertes und animiertes GLB-Modell, keine Sprite-Fläche. Mitternachtsblaue Augen, blaue Ohrenspitzen, Stoff und sichtbare Nähte orientieren sich am Federfuchs-Pet. Seine ersten vier Clips regeln ruhiges Sitzen, Winken, Lesen und Einschlafen.
+- Unten am Tresen stehen sein dunkelblaues Samtkissen, das aufgeschlagene Buch und eine Messingleselampe. Er winkt beim ersten Annähern, liest nach einer kurzen Ruhepause und blättert um. Antippen am Tresen lässt ihn erneut winken. Sein Kopf folgt dem Besucher in einem kleinen Winkel.
+- In der oberen Lesehöhle ist bei Abend- oder Nachtlicht sein zweiter Platz vor dem Kamin. Dort rollt er sich neben Louie ein. Die Szene wählt passende Plätze; Lio hat noch keine Wegfindung zwischen ihnen.
+- Kein Zugriff auf einen echten Arbeitsstatus und keine Übertragung privater Daten. Das freie Erkunden, die Schreibstube und Buchentdeckungen bleiben weitere Ideen.

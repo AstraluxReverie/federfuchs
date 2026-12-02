@@ -322,7 +322,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.42 · Ein näherer Blick</div>
+    <div id="sub">v0.43 · Lio zieht ein</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -448,6 +448,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
+  import {createLioResident} from "./lio-resident.js?v=043";
   import {createWalkPinch} from "./walk-zoom.mjs?v=042";
   import {createDirectionPress} from "./direction-pad.mjs?v=041";
   import * as THREE from 'three';
@@ -1537,11 +1538,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     const arm=new THREE.Group();arm.position.set(side*.25,1.39,0);vero.add(arm);oval(arm,jointMat,0,0,0,.067,.07,.067);oval(arm,silver,0,-.14,0,.065,.17,.06);oval(arm,jointMat,0,-.30,0,.05,.055,.05);oval(arm,silver,0,-.43,0,.052,.14,.052);oval(arm,silver,0,-.56,0,.045,.07,.04);armJoints.push(arm);
     const leg=new THREE.Group();leg.position.set(side*.10,.78,0);vero.add(leg);oval(leg,silver,0,-.16,0,.081,.20,.077);oval(leg,jointMat,0,-.37,0,.061,.065,.06);oval(leg,silver,0,-.53,0,.06,.18,.058);oval(leg,silver,0,-.72,-.045,.069,.055,.13);legJoints.push(leg);
   }
+  const lio=createLioResident(THREE,{house,counter,stove,louie});
   let dogExcitedUntil=0,veroGreetingUntil=0;
   function animateResidents(t){
     const excited=t<dogExcitedUntil;
     dogTail.rotation.y=Math.sin(t*(excited?12:3))*(excited?.65:.16);dogHead.rotation.y=Math.sin(t*1.2)*.12;dogHead.rotation.x=Math.sin(t*1.7)*.04;
-    const breath=1+.018*Math.sin(t*2);louie.scale.y=breath;
+    const breath=1+.018*Math.sin(t*(lio.atFire?1.15:2));
+    louie.scale.y=(lio.atFire?.85:1)*breath;
     veroHead.rotation.y=Math.sin(t*.65)*.18;
     armJoints[1].rotation.z=t<veroGreetingUntil?-.95-.17*Math.sin(t*8):-.08;
     armJoints[0].rotation.z=.10;
@@ -2025,13 +2028,21 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);
     const visibleHit=h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true;};
     if(editMode){handleEditorRay(visibleHit);return;}
+    const opaqueFirst=()=>ray.intersectObject(house,true).find(h=>visibleHit(h)&&h.object.isMesh&&(Array.isArray(h.object.material)?h.object.material[h.face?.materialIndex||0]:h.object.material)?.transparent!==true);
+    if(lio.model&&!lio.atFire){
+      const fox=ray.intersectObject(lio.model,true).find(visibleHit);
+      if(fox&&(!walkMode||fox.distance<5.4)){
+        const front=opaqueFirst();
+        if((!front||front.distance>=fox.distance-.055)&&lio.wave()){flashHint('Lio winkt dir zu.');return;}
+      }
+    }
     const bookHit=ray.intersectObjects(pickableBooks,false).find(visibleHit);
     const propHit=ray.intersectObjects(inspectables,true).find(visibleHit);
     const hit=bookHit&&(!propHit||bookHit.distance<=propHit.distance+.04)?bookHit:propHit;
     if(!hit){if(walkMode){const candidate=ray.intersectObjects(editItems.filter(e=>e.kind==='chair'||e.kind==='sofa').map(e=>e.o),true).find(visibleHit);if(candidate&&candidate.distance<2.4){for(let o=candidate.object;o;o=o.parent){const e=editItems.find(v=>v.o===o&&(v.kind==='chair'||v.kind==='sofa'));if(e){offerSeat(e);break;}}}}return;}
     if(walkMode&&hit.distance>3.0){flashHint('Geh etwas näher heran.');return;}
     // Prevent selecting through opaque geometry. Gold spine decorations may sit just ahead of a book.
-    const front=ray.intersectObject(house,true).find(h=>visibleHit(h)&&h.object.isMesh&&(Array.isArray(h.object.material)?h.object.material[h.face?.materialIndex||0]:h.object.material)?.transparent!==true);
+    const front=opaqueFirst();
     if(front&&front.distance<hit.distance-.075)return;
     if(hit===bookHit){const id=hit.object.userData.bookIds[hit.instanceId];if(Number.isInteger(id))readBook(id);return;}
     if(walkMode){for(let o=hit.object;o;o=o.parent){const e=editItems.find(v=>v.o===o&&(v.kind==='chair'||v.kind==='sofa'));if(e){offerSeat(e);return;}}}
@@ -2142,6 +2153,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     applyHouseView();
     updateCompactUI();
     if(editMode)refreshEditorSelection();
+    const areaForLio=activeRoomProfile()?.id??currentArea;
+    const nearLio=walkMode&&navigation.floor===1&&navigation.flight===null&&Math.hypot(player.pos.x-counter.position.x,player.pos.z-counter.position.z)<5.35;
+    lio.update(dt,{camera,area:areaForLio,mood:lightMood.value,near:nearLio});
     animateResidents(visualTime);
     // Business simulation paused.
     if(outside.visible)animateExterior(dt);
@@ -3182,7 +3196,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=042',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=043',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});
