@@ -172,3 +172,6 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Abgestufte blaue Iris mit dunklerem Rand und kleinem warmem Glanzpunkt. Feinere, unregelmäßig verteilte Stofffasern, weiterhin sichtbare Nähte und unveränderte Animationen.
 - Unter Pfoten und Schwanz liegt ein weicher, an die Kissenwölbung angepasster Kontaktschatten. Die vorhandene Leselampe erhellt den Tresenbereich schwach; der Schatten wird nicht angezeigt, wenn Lio am Kamin ist. Der Kontakt bleibt auch im Mobilmodus ohne dynamische Schattentextur sichtbar.
 - GLB, Lichtvergleich und technisch korrekte Auflage geprüft. Darstellung auf dem iPhone separat.
+
+### 0.50 · Buchhaim links und rechts
+Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit kleinem Platz (links) und einen beleuchteten Nachbarladen mit Seitengasse (rechts). Die Straßenansicht bleibt randlos, die Fassade der Ausgangspunkt, die Tür interaktiv. Eine längere horizontale Wischbewegung erschließt die jeweilige Seite; Himmel und Pflaster bleiben vertikal erreichbar. Bei einem Ladefehler springt die passende bisherige Straßenansicht ein.

@@ -1,4 +1,4 @@
-import { neutralLook,nudgeLook,sceneLayout,FRAME,PORTRAIT_FRAME,doorBounds,approachZoom } from './entrance-geometry.mjs?v=046';
+import { neutralLook,nudgeLook,sceneLayout,FRAME,PORTRAIT_FRAME,doorBounds,approachZoom,streetFrame,panoramaDragSpan } from './entrance-geometry.mjs?v=050';
 import {smoothValue,dragBeyondSlop,dragScale,captureEndedAtOwner} from './smooth-input.mjs?v=045';
 
 const byId = id => document.getElementById(id);
@@ -6,7 +6,7 @@ const stage = byId('stage');
 const scene = byId('scene');
 const picture = byId('panorama');
 const nav = stage.querySelector('nav');
-const portraitSource=byId('portraitSource');
+let usingFallback=false;
 const menu = byId('menu');
 const enter = byId('enter');
 const soundControl = byId('sound');
@@ -29,13 +29,13 @@ function measureStage(){
   viewWidth=stage.clientWidth;
   viewHeight=stage.clientHeight;
   if(!viewWidth||!viewHeight)return;
-  frame=picture.currentSrc.includes('buchhaim-strasse-hoch.webp')?PORTRAIT_FRAME:FRAME;
+  frame=usingFallback?(picture.currentSrc.includes('buchhaim-strasse-hoch.webp')?PORTRAIT_FRAME:FRAME):streetFrame(viewWidth,viewHeight);
   portal=doorBounds(frame);
   const g=sceneLayout(viewWidth,viewHeight,neutralLook,frame);
   scene.style.width=g.width+'px';
   scene.style.aspectRatio=frame.width+'/'+frame.height;
   for(const key of ['left','top','width','height'])scene.style.setProperty('--door-'+key,(portal[key]*100)+'%');
-  dragX=dragScale(g.width,viewWidth);
+  dragX=usingFallback?dragScale(g.width,viewWidth):panoramaDragSpan(viewWidth);
   dragY=Math.max(46,(g.height-viewHeight)/3);
   draw(entering&&!reduce.matches);
 }
@@ -66,7 +66,11 @@ function status() {
   measureStage();
 }
 function imageFailed(){
-  if(portraitSource.hasAttribute('srcset')){portraitSource.removeAttribute('srcset');return;}
+  if(!usingFallback){
+    usingFallback=true;
+    picture.src=matchMedia('(orientation: portrait)').matches?picture.dataset.fallbackPortrait:picture.dataset.fallback;
+    return;
+  }
   status();
 }
 picture.addEventListener('load',status);
@@ -222,5 +226,5 @@ addEventListener('pageshow',e=>{
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=049',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=050',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }

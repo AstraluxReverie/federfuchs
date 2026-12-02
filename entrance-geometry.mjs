@@ -4,10 +4,17 @@ export const FRAME=Object.freeze({
 export const PORTRAIT_FRAME=Object.freeze({
   width:1800,height:3260,innerWidth:1380,innerHeight:2320,left:235,top:460,doorLeft:914,doorTop:1663
 });
+// Both orientations share the same 3:2 street painting and the same portal coordinates.
+const STREET={width:3072,height:2048,doorLeft:1537,doorTop:1044,doorWidth:81,doorHeight:151};
+const STREET_WIDE=Object.freeze({...STREET,innerWidth:1520,innerHeight:850,left:785,top:563});
+const STREET_TALL=Object.freeze({...STREET,innerWidth:840,innerHeight:1405,left:1125,top:315});
+export const streetFrame=(w,h)=>w<h?STREET_TALL:STREET_WIDE;
+// Give a thumb consistent travel on the new panorama, regardless of image width.
+export const panoramaDragSpan=w=>Math.max(72,w*1.08);
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
 export const neutralLook=Object.freeze({x:0,y:0,zoom:1});
 export function doorBounds(frame=FRAME){
-  const left=frame.doorLeft/frame.width,top=frame.doorTop/frame.height,width=134/frame.width,height=250/frame.height;
+  const left=frame.doorLeft/frame.width,top=frame.doorTop/frame.height,width=(frame.doorWidth??134)/frame.width,height=(frame.doorHeight??250)/frame.height;
   return {left,top,width,height,x:left+width/2,y:top+height/2};
 }
 export function approachZoom(g,viewHeight,bounds=doorBounds()){
