@@ -1,4 +1,4 @@
-import { neutralLook, nudgeLook, sceneLayout, doorCenter } from './entrance-geometry.mjs?v=040';
+import { neutralLook,nudgeLook,sceneLayout,FRAME,PORTRAIT_FRAME,doorBounds,approachZoom } from './entrance-geometry.mjs?v=046';
 import {smoothValue,dragBeyondSlop,dragScale,captureEndedAtOwner} from './smooth-input.mjs?v=045';
 
 const byId = id => document.getElementById(id);
@@ -6,6 +6,7 @@ const stage = byId('stage');
 const scene = byId('scene');
 const picture = byId('panorama');
 const nav = stage.querySelector('nav');
+const portraitSource=byId('portraitSource');
 const menu = byId('menu');
 const enter = byId('enter');
 const soundControl = byId('sound');
@@ -13,24 +14,29 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let look = {...neutralLook}, shown = {...neutralLook}, viewWidth=0, viewHeight=0, dragX=1, dragY=1;
 let lookFrame=0,lastPaint=0;
 let pointer = null, dragged = false, entering = false, ready = false;
-let leavingTimer, navigationTimer;
+let leavingTimer,navigationTimer,approachTimer;
+let frame=FRAME,portal=doorBounds(frame);
 
 function draw(approach = false) {
   if (!ready || !viewWidth || !viewHeight) return;
-  const g = sceneLayout(viewWidth,viewHeight,shown);
-  const zoom = approach ? 4.65 : g.look.zoom;
-  const x = approach ? -(doorCenter.x-.5)*g.width*zoom : g.x;
-  const y = approach ? -(doorCenter.y-.5)*g.height*zoom : g.y;
+  const g=sceneLayout(viewWidth,viewHeight,shown,frame);
+  const zoom=approach?approachZoom(g,viewHeight,portal):g.look.zoom;
+  const x=approach?-(portal.x-.5)*g.width*zoom:g.x;
+  const y=approach?-(portal.y-.5)*g.height*zoom:g.y;
   scene.style.transform = 'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+zoom+')';
 }
 function measureStage(){
   viewWidth=stage.clientWidth;
   viewHeight=stage.clientHeight;
   if(!viewWidth||!viewHeight)return;
-  const g=sceneLayout(viewWidth,viewHeight,neutralLook);
+  frame=picture.currentSrc.includes('buchhaim-strasse-hoch.webp')?PORTRAIT_FRAME:FRAME;
+  portal=doorBounds(frame);
+  const g=sceneLayout(viewWidth,viewHeight,neutralLook,frame);
   scene.style.width=g.width+'px';
+  scene.style.aspectRatio=frame.width+'/'+frame.height;
+  for(const key of ['left','top','width','height'])scene.style.setProperty('--door-'+key,(portal[key]*100)+'%');
   dragX=dragScale(g.width,viewWidth);
-  dragY=dragScale(g.height,viewHeight);
+  dragY=Math.max(46,(g.height-viewHeight)/3);
   draw(entering&&!reduce.matches);
 }
 function cancelLookFrame(){
@@ -59,11 +65,13 @@ function status() {
   byId('missing').hidden = ready;
   measureStage();
 }
-if (picture.complete) status();
-else {
-  picture.addEventListener('load',status,{once:true});
-  picture.addEventListener('error',status,{once:true});
+function imageFailed(){
+  if(portraitSource.hasAttribute('srcset')){portraitSource.removeAttribute('srcset');return;}
+  status();
 }
+picture.addEventListener('load',status);
+picture.addEventListener('error',imageFailed);
+if(picture.complete){if(picture.naturalWidth)status();else imageFailed();}
 new ResizeObserver(measureStage).observe(stage);
 function lookBy(dx,dy) {
   if(!ready||entering)return;
@@ -192,14 +200,14 @@ function goInside(e){
   doorSound();
   const prefetch=document.createElement('link');
   prefetch.rel='prefetch';prefetch.href=target;document.head.append(prefetch);
-  requestAnimationFrame(()=>draw(true));
-  leavingTimer=setTimeout(()=>document.body.classList.add('leaving'),775);
-  navigationTimer=setTimeout(()=>location.assign(target),1090);
+  approachTimer=setTimeout(()=>draw(true),175);
+  leavingTimer=setTimeout(()=>document.body.classList.add('leaving'),1190);
+  navigationTimer=setTimeout(()=>location.assign(target),1485);
 }
 for(const link of [byId('door'),enter])link.addEventListener('click',goInside);
 addEventListener('pagehide',()=>{
   cancelLookFrame();
-  clearTimeout(timer);clearTimeout(leavingTimer);clearTimeout(navigationTimer);
+  clearTimeout(timer);clearTimeout(leavingTimer);clearTimeout(navigationTimer);clearTimeout(approachTimer);
   audible=false;syncSoundControl();
   audio?.close().catch(()=>{});
   audio=null;gain=null;
@@ -214,5 +222,5 @@ addEventListener('pageshow',e=>{
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=045',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=046',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }

@@ -149,3 +149,9 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Lios 3D-Modell wurde näher an das originale Federfuchs-Pet gebracht: breite Wangen, kürzere Pfoten, größere blaue Ohrspitzen, matte mitternachtsblaue Stoffaugen und deutliche Nähte. Die elfenbeinfarbene Stoffoberfläche nutzt zwei aus der Vorlage abgeleitete Faserkarten und feine modellierte Fasern. Es bleibt ein echtes 3D-Modell mit eigenen Konturen und eigenem Licht.
 - Die vier Animationen und beide Plätze im Haus bleiben erhalten. Blender-Reimport, Three.js-Lader und alle Webtests sind bestanden.
 - Draußen darf der Browser den Wischkontakt vom Bild oder der Tür an die Szene übergeben, ohne dass ein Ereignis des ursprünglichen Elements den Zug nach wenigen Pixeln beendet.
+
+## Version 0.46 – Buchhaim bis an den Bildschirmrand
+
+- Die Straße füllt die verfügbare Browserfläche statt eines gerahmten Fensters. Im Hochformat hat dieselbe Fassade einen eigenen, nach oben und unten erweiterten Ausschnitt; die Hochformat-Grafik übernimmt das gewohnte Mittelmotiv und ergänzt Himmel und Pflaster. Wischen und goldene Pfeile bewegen den Ausschnitt in alle vier Richtungen. Die Browserleisten selbst werden nicht erzwungen ausgeblendet.
+- Beim Öffnen erscheint ein hochauflösender, an Fassade und Einrichtung angelehnter 941 × 1672 Bildausblick mit blauem Sofa und warmen Regalen. Die Kamerafahrt richtet sich an der Tür und Fensterhöhe aus und wechselt danach in den bereits bestehenden begehbaren 3D-Laden.
+- Der Türblick ist ein Bild, kein fertiger Umbau des Innenraums. Der nächste eigene Abschnitt führt vom Eingang bis zum Tresen. Die übrigen Räume bleiben zunächst unverändert.

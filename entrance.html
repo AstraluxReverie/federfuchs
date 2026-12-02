@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#140f15">
   <meta name="description" content="Ein begehbares Antiquariat in Buchhaim.">
   <title>Zum träumenden Federfuchs</title>
-  <link rel="stylesheet" href="entrance.css?v=044">
+  <link rel="stylesheet" href="entrance.css?v=046">
 </head>
 <body>
   <main>
@@ -16,8 +16,8 @@
     </header>
     <section id="stage" aria-label="Straßenansicht vor dem Antiquariat">
       <figure id="scene">
-        <img id="panorama" src="assets/buchhaim-strasse.webp?v=040" width="2220" height="1290" alt="Warmes Licht fällt aus dem historischen Antiquariat auf die gepflasterte Gasse von Buchhaim.">
-        <a id="door" class="door" href="interior.html?v=045&amp;entry=door" aria-label="Tür öffnen und Antiquariat betreten">
+        <picture><source id="portraitSource" media="(orientation: portrait)" srcset="assets/buchhaim-strasse-hoch.webp?v=046"><img id="panorama" src="assets/buchhaim-strasse.webp?v=040" width="2220" height="1290" alt="Warmes Licht fällt aus dem historischen Antiquariat auf die gepflasterte Gasse von Buchhaim."></picture>
+        <a id="door" class="door" href="interior.html?v=046&amp;entry=door" aria-label="Tür öffnen und Antiquariat betreten">
           <span class="threshold" aria-hidden="true"></span>
           <span class="leaf" aria-hidden="true"></span>
         </a>
@@ -32,8 +32,8 @@
       <p id="missing" hidden>Die Straßenansicht konnte nicht geladen werden. Der Eingang ist trotzdem offen.</p>
     </section>
     <footer>
-      <p>Wischen oder den goldenen Pfeilen folgen.</p>
-      <a class="pill primary" id="enter" href="interior.html?v=045&amp;entry=door">Antiquariat betreten</a>
+
+      <a class="pill primary" id="enter" href="interior.html?v=046&amp;entry=door">Antiquariat betreten</a>
       <button class="pill" id="sound" type="button" aria-pressed="false" hidden>Klang einschalten</button>
     </footer>
   </main>
@@ -45,6 +45,6 @@
   </dialog>
   <div id="veil" aria-hidden="true"></div>
   <p class="sr" id="status" aria-live="polite"></p>
-  <script type="module" src="entrance.mjs?v=045"></script>
+  <script type="module" src="entrance.mjs?v=046"></script>
 </body>
 </html>
