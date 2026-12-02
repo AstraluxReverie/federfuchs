@@ -1,5 +1,5 @@
-// Federfuchs 0.55: network-first navigation; bounded cache for immutable game assets.
-const CACHE='federfuchs-assets-v055';
+// Federfuchs 0.57: network-first navigation; bounded cache for immutable game assets.
+const CACHE='federfuchs-assets-v057';
 const LIMIT=100;
 self.addEventListener('install',event=>{self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{

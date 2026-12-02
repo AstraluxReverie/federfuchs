@@ -8,10 +8,8 @@ export const DESIGN=Object.freeze({
  lighting:'Warm candlelight, fireplace, natural light through mullioned windows',
  atmosphere:'Enchanted, secretive, sheltered, literary; realistic, never cartoonish'
 });
-export const WALL_MODES=Object.freeze(['full','auto','half','off']);
-export function wallMode(mode,side,cameraX,cameraZ,walk){
+export function automaticWallMode(side,cameraX,cameraZ,walk){
  if(walk)return 'full';
- if(mode!=='auto')return WALL_MODES.includes(mode)?mode:'full';
  // Auto cutaway removes near exterior walls, never turns normal interior walls into half walls.
  if(side==='front'&&cameraZ>1||side==='back'&&cameraZ< -1||side==='left'&&cameraX< -1||side==='right'&&cameraX>1)return 'off';
  return 'full';

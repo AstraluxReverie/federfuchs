@@ -18,8 +18,9 @@ export const TOUR=Object.freeze(['shop','archive','workshop','bedroom','living',
 export function roomAt(floor,x,z){return ROOMS.find(r=>r.floor===floor&&x>=r.bounds[0]&&x<=r.bounds[1]&&z>=r.bounds[2]&&z<=r.bounds[3])||null;}
 export function naturalMood(hour){return hour>=7&&hour<17?'day':hour>=17&&hour<22?'evening':'night';}
 export function validateVisit(v){
- if(!v||v.version!==1||![-1,0,1,2].includes(v.floor)||!['full','auto','half','off'].includes(v.mode)||!['single','stack'].includes(v.scope))return null;
+ if(!v||v.version!==1||![-1,0,1,2].includes(v.floor)||!['single','stack'].includes(v.scope))return null;
  const vec=x=>Array.isArray(x)&&x.length===3&&x.every(n=>Number.isFinite(n)&&Math.abs(n)<=150);
  if(!vec(v.camera)||!vec(v.target)||Math.hypot(...v.camera.map((n,i)=>n-v.target[i]))<.5)return null;
- return {...v,roof:!!v.roof,mood:['day','evening','night'].includes(v.mood)?v.mood:'evening'};
+ const {mode:legacyWallMode,...visit}=v; // v1 bookmarks may still contain this removed preference.
+ return {...visit,roof:!!v.roof,mood:['day','evening','night'].includes(v.mood)?v.mood:'evening'};
 }

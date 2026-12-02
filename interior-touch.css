@@ -121,3 +121,58 @@ body.walk #toolRail button:focus-visible,body.walk #drawerClose:focus-visible{ou
   }
   body.walk #toolRail button{flex-shrink:0}
 }
+
+/* Mobile keeps the scene in front. The full tools appear only when requested. */
+#mobileBack{display:none}
+@media (max-width:720px),(pointer:coarse),(hover:none){
+  body{
+    --compact-left:max(10px,env(safe-area-inset-left));
+    --compact-right:max(10px,env(safe-area-inset-right));
+    --compact-top:max(10px,env(safe-area-inset-top));
+    --compact-width:calc(100vw - var(--compact-left) - var(--compact-right));
+  }
+  #quickDock,#sceneStatus,#sceneHome{display:none!important}
+  body #toolRail,body.walk #toolRail{
+    top:var(--compact-top);left:var(--compact-left);width:auto;max-height:none;overflow:visible;
+  }
+  body #toolRail #railToggle,body.walk #toolRail #railToggle{
+    width:58px;min-width:58px;height:44px;min-height:44px;opacity:1;
+  }
+  #mobileBack,body #hideInterface,body.walk #hideInterface{
+    position:fixed;top:var(--compact-top);min-height:44px;
+    z-index:15;border-radius:12px;
+    background:#18222cf2;color:#f1e4ca;border:1px solid #c3a46e70;
+  }
+  #mobileBack{display:block;left:calc(var(--compact-left) + 66px);font-size:11px;padding-inline:9px}
+  body #hideInterface,body.walk #hideInterface{right:var(--compact-right);font-size:11px}
+  body.quiet #mobileBack,body.reading #mobileBack,body.photographing #mobileBack,body.touring #mobileBack{display:none!important}
+  body #railTools:not([hidden]){
+    position:absolute;top:51px;left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:4px;width:min(330px,var(--compact-width));padding:5px;
+    background:#18222cf8;border:1px solid #c3a46e70;border-radius:13px;
+    box-shadow:0 6px 24px #0008;
+  }
+  body #toolRail #railTools button,body.walk #toolRail #railTools button{
+    width:100%;min-width:0;height:44px;min-height:44px;border-radius:8px;
+  }
+  body #toolRail #railTools button small,body.walk #toolRail #railTools button small{display:block}
+  body #hud.compactHud,body.walk #hud.compactHud{
+    left:var(--compact-left);top:calc(var(--compact-top) + 160px);
+    width:min(340px,var(--compact-width));
+  }
+  body #hud.compactHud .card,body.walk #hud.compactHud .card{
+    max-height:calc(100dvh - var(--compact-top) - 170px - env(safe-area-inset-bottom));
+    overscroll-behavior:contain;
+  }
+  body #drawerClose{min-width:44px;min-height:44px}
+}
+@media (max-height:490px) and (pointer:coarse),(max-height:490px) and (hover:none){
+  body #railTools:not([hidden]){width:218px}
+  body #hud.compactHud,body.walk #hud.compactHud{
+    left:calc(var(--compact-left) + 226px);top:calc(var(--compact-top) + 51px);
+    width:min(332px,calc(var(--compact-width) - 226px));
+  }
+  body #hud.compactHud .card,body.walk #hud.compactHud .card{
+    max-height:calc(100dvh - var(--compact-top) - 61px - env(safe-area-inset-bottom));
+  }
+}

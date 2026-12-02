@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Zum träumenden Federfuchs – v0.37</title>
+  <title>Zum träumenden Federfuchs – v0.57</title>
   <style>
     :root{
       --bg:#10151b;
@@ -253,8 +253,6 @@ body.walk #mobileControls{padding:0 max(16px,env(safe-area-inset-left));bottom:m
 @media(max-width:420px){#toolRail{width:42px}#toolRail button{width:42px;height:44px}#hud.compactHud{left:57px;width:min(238px,calc(100vw - 64px))}#quickDock{gap:3px}.dockGroup{padding:2px!important}#quickDock button{width:29px;height:38px}#quickDock #quickFloor{width:34px}}
 @media(max-height:520px){#toolRail button{height:35px}#toolRail button small{display:none}#toolRail button svg{width:20px;height:20px}#hud.compactHud .card{max-height:calc(100dvh - 60px)}}
 button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
-#quickDock #quickWalls{width:39px;font-size:10px!important;font-weight:650;letter-spacing:.01em}
-@media(max-width:420px){#quickDock #quickWalls{width:32px;font-size:9px!important}}
 #inventoryDetails{margin:8px 0;padding:8px 6px;border:1px solid #a3b9a044;border-radius:8px;font-size:11px}#inventoryDetails summary{cursor:pointer;font-weight:650;color:#e0e7d9}#inventorySearch,#inventoryFloor{width:100%;margin:4px 0;min-height:32px;padding:5px;background:#23383c;color:#e2eae1;border:1px solid #809b8c;border-radius:5px}#inventoryList{max-height:230px;overflow:auto;overscroll-behavior:contain}#inventoryList>div{display:flex;flex-direction:column;gap:3px;padding:7px 2px;border-bottom:1px solid #a2baab33}#inventoryList small{color:#b7c8bf;font-size:10px;line-height:1.4}#journeyPanel select{width:100%;min-height:36px;background:#263a3b;color:#e3eade;border:1px solid #8fa69a;border-radius:7px;padding:6px;font-size:12px}#tourHud{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:25;width:min(360px,calc(100vw - 20px));text-align:center;color:#f3ead8;background:#142021d9;padding:10px;border:1px solid #d6c79e44;border-radius:12px}#tourHud[hidden]{display:none!important}#tourCaption{font-family:Georgia,serif;font-size:17px;margin-bottom:8px}.tourControls{display:flex;gap:6px;justify-content:center}.tourControls button{min-height:40px;padding:5px 12px;background:#2f4444;border:1px solid #a7b9a36b;color:#e8edde}body.touring #toolRail,body.touring #quickDock,body.touring #hud,body.touring #sceneStatus,body.touring #sceneHome,body.touring #sceneWalkExit,body.touring #quickStand,body.touring #quietExit,body.touring #mobileControls{display:none!important}#tourVeil{position:fixed;inset:0;background:#12191d;opacity:0;pointer-events:none;z-index:24}#inventoryList button{font-size:10px;min-height:30px;margin-top:3px;color:#dbebdf;background:#2a403e;border:1px solid #90ab9666;border-radius:5px}#photoHud{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(390px,calc(100vw - 20px));z-index:30;padding:9px;background:#172628e8;border:1px solid #bfcec155;border-radius:12px;color:#e9eee5}#photoHud[hidden],#photoPreview[hidden]{display:none!important}.photoBar{display:flex;align-items:center;justify-content:space-between;gap:6px}.photoBar button,#photoClear{min-height:40px;padding:5px 10px}.photoBar label{font-size:10px}.photoBar select{background:#263a3b;color:#eef0df;padding:5px;border:1px solid #a2b8a1;border-radius:5px}#photoStatus{font-size:11px;margin:5px 0}#photoPreview img{max-width:100%;max-height:33vh;display:block;margin:auto;object-fit:contain}#photoDownload{display:inline-block;padding:10px;color:#e6d1a3}body.photographing #toolRail,body.photographing #quickDock,body.photographing #hud,body.photographing #sceneStatus,body.photographing #sceneHome,body.photographing #sceneWalkExit,body.photographing #mobileControls,body.photographing #quickStand{display:none!important}</style>
 <style>
 :root{--ui-bg:#172e30f2;--ui-edge:#b99b62;--ui-text:#f5e6c8;--ui-active:#526b56}
@@ -281,7 +279,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=055">
+</style><link rel="stylesheet" href="interior-touch.css?v=057">
 </head>
 <body>
 <div id="app"></div>
@@ -298,8 +296,9 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   </div>
 </div><button id="quietExit" type="button" aria-keyshortcuts="Escape" aria-label="Bedienung wieder einblenden; alternativ ins Bild tippen oder Escape drücken">Bedienung wieder einblenden</button>
 <button id="hideInterface" type="button" aria-label="UI ausblenden. Tippe danach auf das Bild, um es wieder einzublenden.">UI ausblenden</button>
+<button id="mobileBack" type="button" aria-label="Zur Gebäudeübersicht">← Übersicht</button>
 <nav id="toolRail" aria-label="Spielwerkzeuge">
-  <button id="railToggle" type="button" aria-label="Menü" aria-expanded="true" aria-controls="railTools" title="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><small>Menü</small></button>
+  <button id="railToggle" type="button" aria-label="Werkzeuge öffnen" aria-expanded="true" aria-controls="railTools" title="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><small>Menü</small></button>
   <div id="railTools">
     <button data-panel="view" aria-label="Hausansicht" title="Hausansicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3zM9 20v-7h6v7"/></svg><small>Haus</small></button>
     <button data-panel="camera" aria-label="Kamera" title="Kamera"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg><small>Kamera</small></button>
@@ -310,11 +309,12 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
     <button data-panel="journey" aria-label="Räume und Erinnerungen" title="Räume und Erinnerungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><small>Reise</small></button>
     <button data-panel="settings" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.5"/></svg><small>Optionen</small></button>
     <button data-panel="help" aria-label="Steuerungshilfe" title="Steuerungshilfe"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/><circle cx="12" cy="12" r="9"/></svg><small>Hilfe</small></button>
+    <button data-panel="edit" aria-label="Einrichten" title="Einrichten"><span aria-hidden="true">✥</span><small>Einrichten</small></button>
   </div>
 </nav>
 <div id="quickDock" aria-label="Schnellsteuerung">
   <div class="dockGroup"><button id="quickFloorDown" aria-label="Etage tiefer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="quickFloor" aria-label="Etage wechseln">Alle</button><button id="quickFloorUp" aria-label="Etage höher"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
-  <div class="dockGroup"><button id="quickWalls" aria-label="Wandansicht auswählen">◩</button><button id="quickRoof" aria-label="Dach ein oder aus"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l9-10 9 10M6 13v7h12v-7"/></svg></button><button id="quickTop" aria-label="Draufsicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h16M11 4v16"/></svg></button></div>
+  <div class="dockGroup"><button id="quickRoof" aria-label="Dach ein oder aus"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l9-10 9 10M6 13v7h12v-7"/></svg></button><button id="quickTop" aria-label="Draufsicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h16M11 4v16"/></svg></button></div>
   <div class="dockGroup"><button data-cam="left" aria-label="Kamera nach links drehen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button><button data-cam="right" aria-label="Kamera nach rechts drehen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></svg></button><button data-cam="in" aria-label="Heranzoomen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-cam="out" aria-label="Herauszoomen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 </div>
 <button id="quickStand" type="button" hidden>Aufstehen</button><div id="photoHud" hidden><div class="photoBar"><button id="photoExit">Schließen</button><label>Objektiv <select id="photoLens"><option value="55">Weitwinkel</option><option value="45">Normal</option><option value="32">Porträt</option></select></label><button id="photoCapture">Foto</button></div><p id="photoStatus"></p><div id="photoPreview" hidden><img id="photoImage" alt="Aufnahme des Federfuchses"><a id="photoDownload" download="federfuchs.png">PNG speichern</a><button id="photoClear">Neue Aufnahme</button></div></div><div id="tourVeil" aria-hidden="true"></div><div id="tourHud" hidden><div id="tourCaption"></div><div class="tourControls"><button id="tourPrev" aria-label="Vorheriger Raum">‹</button><button id="tourPause">Pause</button><button id="tourNext" aria-label="Nächster Raum">›</button><button id="tourStop">Beenden</button></div></div><div id="sceneStatus"><b id="sceneMode">Gebäudeansicht</b><span id="sceneFloor">Alle Etagen</span></div><button id="sceneHome" type="button" aria-label="Gesamtansicht" title="Gesamtansicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10H3zM9 20v-7h6v7"/></svg></button><button id="sceneWalkExit" type="button" hidden>← Übersicht</button>
@@ -322,7 +322,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.45 · Lios Plüschfell</div>
+    <div id="sub">v0.57 · Antiquariat</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -356,19 +356,13 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 <label class="drawerLabel" for="clockMode">Licht und Zeit</label><select id="clockMode"><option value="manual">Manuell</option><option value="real">Lokale Uhrzeit</option></select>
 <label class="drawerLabel" for="weatherMode">Wetter</label><select id="weatherMode"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="clear">Trocken</option><option value="season">Jahreszeit (lokal)</option></select><p id="roomProfileStatus" class="drawerHint"></p></div>
 <div id="houseViewPanel">
-      <div class="hvLine"><span>Wände</span><div class="hvSegments" role="group" aria-label="Wandhöhe">
-        <button type="button" data-wallmode="full" title="Wände hoch" aria-label="Wände hoch">▥ Hoch</button>
-        <button type="button" data-wallmode="half" title="Wände halbhoch" aria-label="Wände halbhoch">◧ Halb</button>
-        <button type="button" data-wallmode="auto" title="Nur kameranahe Außenwände ausblenden" aria-label="Automatischer Schnitt">◩ Auto</button>
-        <button type="button" data-wallmode="off" title="Wände aus" aria-label="Wände aus">▱ Aus</button>
-      </div></div>
       <div class="hvLine"><span>Etage</span><div class="hvSegments" role="group" aria-label="Stockwerk">
         <button type="button" id="floorDown" aria-label="Etage tiefer">▼</button>
         <button type="button" id="floorCycle" aria-label="Etagenansicht wechseln">Alle</button>
         <button type="button" id="floorUp" aria-label="Etage höher">▲</button>
       </div></div>
       <div class="hvLine"><button type="button" id="floorScope">Nur diese Etage</button><button type="button" id="roofToggle" aria-pressed="false">Dach: aus</button><button type="button" id="topView">Draufsicht</button></div>
-      <div id="hvStatus" role="status">Wände hoch</div><p class="drawerHint">Halbhohe Wände erscheinen ausschließlich nach Auswahl von „Halb“. Auto blendet kameranahe Außenwände ganz aus.</p>
+      <div id="hvStatus" role="status">Automatischer Schnitt</div>
     </div>
     <div id="editPanel" hidden>
       <div class="editTitle"><strong>Einrichten</strong><button id="editExit" type="button">Fertig</button></div>
@@ -459,8 +453,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   import {wallExtent,slabExtent,cameraDistance,seededRandom,checkOpenings} from './world-utils.js';
   import {validateManifest,validateGLB,dimensionsFit} from './asset-utils.js';
   import {timber,cobbles,wallpaper} from './surface-art.js';
-  import {DESIGN,WALL_MODES,wallMode,motifPath,sealArtwork} from './design-standard.js';
-  import {ROOMS,TOUR,roomAt,naturalMood,validateVisit} from './rooms.js';
+  import {DESIGN,automaticWallMode,motifPath,sealArtwork} from './design-standard.js?v=057';
+  import {ROOMS,TOUR,roomAt,naturalMood,validateVisit} from './rooms.js?v=057';
   import {ANCHOR_PLAN,anchorFor} from './asset-anchors.js';
   import {moodFor,reflectionArtwork,roughnessArtwork,contactArtwork} from './lighting-art.js';
   import {flameArtwork,shaftArtwork,ROOM_FINISH,acousticImpulse,reverbFor} from './atmosphere-art.js';
@@ -1853,7 +1847,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       return;
     }
     const v=views[key]||views.overview;
-    houseView.floor=key==='cellar'?0:key==='shop'||key==='garden'?1:key==='upper'||key==='nook'?2:-1;if(key==='garden'){houseView.mode='full';houseView.scope='single';houseView.roof=false;}applyHouseView(true);
+    houseView.floor=key==='cellar'?0:key==='shop'||key==='garden'?1:key==='upper'||key==='nook'?2:-1;if(key==='garden'){houseView.scope='single';houseView.roof=false;}applyHouseView(true);
     tweenCamera(fitPosition(v.pos,v.target,key==='nook'?4.5:key==='garden'?11.7:houseView.floor<0?12.2:10.6),v.target,550);
   }
   viewButtons.forEach(btn=>btn.addEventListener('click',()=>goView(btn.dataset.view)));
@@ -2597,7 +2591,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       const anchor=anchorFor(e.id),placement=document.createElement('small');
       placement.textContent=anchor?.position?'Planpunkt (m): '+anchor.position.map(n=>n.toFixed(2)).join(' / ')+' · '+anchor.yawDegrees+'° · vorläufig':anchor?.pattern?'Modul: '+anchor.pattern:'Noch kein Planpunkt';
       row.append(name,info,status,placement);
-      if(anchor?.position){const locate=document.createElement('button');locate.type='button';locate.textContent='Standort betrachten';locate.addEventListener('click',()=>{const f=['UG','EG','OG'].indexOf(anchor.floor);const p=new THREE.Vector3(...anchor.position);if(walkMode)setWalkMode(false);roomFocus=null;houseView.floor=f;houseView.scope='single';houseView.mode='auto';houseView.roof=false;currentArea=['cellar','shop','upper'][f];setActiveButton(currentArea);applyHouseView(true);const t=p.clone().add(new THREE.Vector3(0,.65,0));tweenCamera(fitPosition(t.clone().add(new THREE.Vector3(4,4,6)),t,3.1),t,750);setDrawer(null);});row.append(locate);}
+      if(anchor?.position){const locate=document.createElement('button');locate.type='button';locate.textContent='Standort betrachten';locate.addEventListener('click',()=>{const f=['UG','EG','OG'].indexOf(anchor.floor);const p=new THREE.Vector3(...anchor.position);if(walkMode)setWalkMode(false);roomFocus=null;houseView.floor=f;houseView.scope='single';houseView.roof=false;currentArea=['cellar','shop','upper'][f];setActiveButton(currentArea);applyHouseView(true);const t=p.clone().add(new THREE.Vector3(0,.65,0));tweenCamera(fitPosition(t.clone().add(new THREE.Vector3(4,4,6)),t,3.1),t,750);setDrawer(null);});row.append(locate);}
       inventoryList.append(row);
     }
     inventoryStatus.textContent=productionCatalog.entries.length+' Asset-Typen · '+Object.keys(ANCHOR_PLAN).length+' Standortpläne · '+inventoryBindings.size+' Szenenzuordnungen · '+rows.length+' angezeigt. 4 vorläufige Modelle gemeldet (IDs noch offen).';
@@ -2609,14 +2603,12 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   inventorySearch.addEventListener('input',renderInventory);inventoryFloor.addEventListener('change',renderInventory);
   document.getElementById('inventoryDetails').addEventListener('toggle',()=>{if(!productionCatalog)loadProductionCatalog();else renderInventory();});
   // Sims-inspired visual house controls. Collision geometry is intentionally untouched.
-  const houseView={mode:'full',floor:-1,scope:'single',roof:false};
+  const houseView={floor:-1,scope:'single',roof:false};
   const hvPanel=document.getElementById('houseViewPanel'),hvToggle=document.getElementById('houseViewToggle'),hvStatus=document.getElementById('hvStatus');
   const floorCycle=document.getElementById('floorCycle'),floorDown=document.getElementById('floorDown'),floorUp=document.getElementById('floorUp'),roofToggle=document.getElementById('roofToggle'),floorScope=document.getElementById('floorScope'),topView=document.getElementById('topView');
-  const wallModes=[...document.querySelectorAll('[data-wallmode]')];
   const names=['Keller','Erdgeschoss','Obergeschoss'];
   function floorOf(y){return y<-.25?0:y<4.95?1:2;}
   function floorAllowed(f,selection,scope){return selection===-1||(scope==='single'?f===selection:f<=selection);}
-  function effectiveWallMode(mode,side,floor,selection,cameraX,cameraZ,walk){return wallMode(mode,side,cameraX,cameraZ,walk);}
   // Ceiling coffers attached to true slab undersides.
   const ceilingDecor=[];
   for(const f of [1,2]){
@@ -2654,13 +2646,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     else r.visual.push({o,visible:o.visible});
   });
   const lampMeshes=shopLegacyLamps.flatMap(g=>g.children).filter(x=>x.isMesh);
-  function paintShopFinish(selection,scope,mode){
+  function paintShopFinish(selection,scope){
     if(!shopFinish)return;
     const allowed=floorAllowed(1,selection,scope);
     shopFinish.root.visible=allowed;
-    shopFinish.parts.ShopBeams.visible=allowed&&(walkMode||houseView.roof&&mode==='full');
+    shopFinish.parts.ShopBeams.visible=allowed&&(walkMode||houseView.roof);
     shopFinish.parts.ShopShelfWestRear.visible=false; // Reserve this place for the owner's approved original GLB.
-    shopFinish.parts.ShopPerimeter.visible=allowed&&(walkMode||mode==='full');
+    shopFinish.parts.ShopPerimeter.visible=allowed&&walkMode;
     const fixedLayout=allowed&&!editMode;
     for(const r of shopReplacements){
       const inPlace=r.shelf.position.distanceTo(r.origin)<.045&&Math.abs(r.shelf.quaternion.dot(r.rotation))>.998&&r.shelf.scale.distanceTo(r.scale)<.03;
@@ -2705,26 +2697,21 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   }
   let lastHouseKey='';
   function applyHouseView(force=false){
-    const sideX=camera.position.x>1?1:camera.position.x<-1?-1:0,sideZ=camera.position.z<-1?-1:1;
-    const key=[houseView.mode,houseView.floor,houseView.scope,houseView.roof,walkMode,sideX,sideZ].join('|');
+    const sideX=camera.position.x>1?1:camera.position.x<-1?-1:0,sideZ=camera.position.z>1?1:camera.position.z<-1?-1:0;
+    const key=[houseView.floor,houseView.scope,houseView.roof,walkMode,sideX,sideZ].join('|');
     if(!force&&key===lastHouseKey)return;lastHouseKey=key;
     const selection=walkMode?-1:houseView.floor,scope=houseView.scope;
-    // Full and auto never inherit a previous half-height transform.
-    const activeWallMode=walkMode?'full':WALL_MODES.includes(houseView.mode)?houseView.mode:'full';
     const allowed=f=>floorAllowed(f,selection,scope);
-    const modeFor=c=>effectiveWallMode(activeWallMode,c.facadeSide,c.floor,selection,sideX*2,sideZ*2,walkMode);
-    for(const {m,y,h,base,scaleY} of visualWalls){
+    const modeFor=c=>automaticWallMode(c.facadeSide,sideX*2,sideZ*2,walkMode);
+    for(const {m,y,h,scaleY} of visualWalls){
       const c=m.userData.cutaway,mode=modeFor(c);
-      const cut=baseByFloor[c.floor]+1.12;
-      const height=mode==='half'?Math.max(0,Math.min(h,cut-base)):h;
-      m.visible=allowed(c.floor)&&mode!=='off'&&height>.005;
+      m.visible=allowed(c.floor)&&mode==='full'&&h>.005;
       m.scale.y=scaleY;m.position.y=y;
-      if(activeWallMode==='half'&&mode==='half'&&height<h){m.scale.y=scaleY*(height/h);m.position.y=base+height/2;}
       m.updateMatrix();
     }
     for(const o of attachments){
       const c=o.userData.cutaway,mode=modeFor(c);
-      o.visible=allowed(c.floor)&&(mode==='full'||(mode==='half'&&c.kind==='baseTrim'));
+      o.visible=allowed(c.floor)&&mode==='full';
       if(c.kind==='ceiling')o.visible=walkMode||(houseView.roof&&allowed(c.floor)&&mode==='full');
     }
     for(const entry of visualFloorEntries){
@@ -2734,18 +2721,17 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       if(!walkMode&&houseView.roof&&selection>=0&&o.userData.floorPlate===selection+1)o.visible=true;
       if(stair&&selection!==-1&&scope==='single'&&tall)o.visible=false;
     }
-    paintShopFinish(selection,scope,activeWallMode);
+    paintShopFinish(selection,scope);
     roofSlab.visible=walkMode||(houseView.roof&&(selection===-1||selection===2));
     actualRoof.visible=!walkMode&&houseView.roof&&(selection===-1||selection===2);
     // The UI remains present in walk mode, with visual controls disabled.
-    for(const b of wallModes){b.setAttribute('aria-pressed',String(b.dataset.wallmode===houseView.mode));b.disabled=walkMode;}
     floorCycle.textContent=selection===-1?'Alle':names[selection];
     floorDown.disabled=walkMode||selection===0;floorUp.disabled=walkMode||selection===-1;
     floorCycle.disabled=walkMode;floorScope.disabled=walkMode||selection===-1;roofToggle.disabled=walkMode;topView.disabled=walkMode;
     floorScope.textContent=scope==='single'?'Nur diese Etage':'Bis zu dieser Etage';
     floorScope.setAttribute('aria-pressed',String(scope==='single'));
     roofToggle.textContent='Dach: '+(houseView.roof?'an':'aus');roofToggle.setAttribute('aria-pressed',String(houseView.roof));
-    hvStatus.textContent=walkMode?'Gehmodus · alle Wände und Kollisionen aktiv':selection===-1?'Gesamtes Gebäude · '+({full:'Wände hoch',half:'Wände halbhoch',auto:'automatischer Schnitt',off:'Wände ausgeblendet'})[houseView.mode]:names[selection]+' · '+(scope==='single'?'isoliert':'darunterliegende Etagen sichtbar')+' · '+({full:'Wände hoch',half:'Wände halbhoch',auto:'Automatischer Schnitt',off:'Wände aus'})[houseView.mode];
+    hvStatus.textContent=walkMode?'Gehmodus · alle Wände und Kollisionen aktiv':selection===-1?'Gesamtes Gebäude · automatischer Schnitt':names[selection]+' · '+(scope==='single'?'isoliert':'darunterliegende Etagen sichtbar')+' · automatischer Schnitt';
   }
   function focusFloor(){
     if(houseView.floor<0){goView('overview');return;}
@@ -2755,7 +2741,6 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   }
   function selectFloor(f){roomFocus=null;currentArea=f===-1?'overview':['cellar','shop','upper'][f];houseView.floor=f;applyHouseView(true);focusFloor();}
   hvToggle.addEventListener('click',()=>{hvPanel.hidden=!hvPanel.hidden;hvToggle.setAttribute('aria-expanded',String(!hvPanel.hidden));});
-  for(const b of wallModes)b.addEventListener('click',()=>{if(walkMode)return;const requested=b.dataset.wallmode;houseView.mode=WALL_MODES.includes(requested)?requested:'full';applyHouseView(true);});
   floorCycle.addEventListener('click',()=>selectFloor(houseView.floor===-1?2:houseView.floor===0?-1:houseView.floor-1));
   floorDown.addEventListener('click',()=>selectFloor(houseView.floor===-1?2:Math.max(0,houseView.floor-1)));
   floorUp.addEventListener('click',()=>selectFloor(houseView.floor===2?-1:houseView.floor+1));
@@ -2845,7 +2830,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     }
     pickEditor(null);
   }
-  function changeEditorFloor(f){houseView.floor=Math.max(0,Math.min(2,f));houseView.scope='single';houseView.mode='off';houseView.roof=false;applyHouseView(true);fillEditorList();const target=new THREE.Vector3(0,baseByFloor[houseView.floor]+.2,0);tweenCamera(target.clone().add(new THREE.Vector3(0,23,6)),target,380);}
+  function changeEditorFloor(f){houseView.floor=Math.max(0,Math.min(2,f));houseView.scope='single';houseView.roof=false;applyHouseView(true);fillEditorList();const target=new THREE.Vector3(0,baseByFloor[houseView.floor]+.2,0);tweenCamera(target.clone().add(new THREE.Vector3(0,23,6)),target,380);}
   let previousView=null;
   function enterEditor(){
     return; // Construction temporarily disabled.
@@ -2978,12 +2963,14 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const compactHud=document.getElementById('hud'),railToggle=document.getElementById('railToggle'),railTools=document.getElementById('railTools'),drawerTitle=document.getElementById('drawerTitle');
   const panelButtons=[...document.querySelectorAll('#railTools button[data-panel]')];
   const toolbarButtons=[...document.querySelectorAll('#toolbar button')];
-  const quickFloor=document.getElementById('quickFloor'),quickWalls=document.getElementById('quickWalls'),quickRoof=document.getElementById('quickRoof'),quickStand=document.getElementById('quickStand');
+  const quickFloor=document.getElementById('quickFloor'),quickRoof=document.getElementById('quickRoof'),quickStand=document.getElementById('quickStand');
+  const compactMobile=matchMedia('(max-width:720px),(pointer:coarse),(hover:none)');
   const floorShort=['UG','EG','OG'];
   const panelNames={view:'Haus & Etagen',camera:'Kamera',edit:'Einrichten',walk:'Freie Bewegung',settings:'Optionen',help:'Steuerung',shop:'Geschäftsbuch',journey:'Reise & Erinnerungen'};
   const groups={view:['houseViewPanel'],camera:['cameraPanel'],edit:['editPanel'],walk:['walkPanel'],settings:['performancePanel','materialPanel'],help:['helpPanel'],shop:['businessPanel'],journey:['journeyPanel']};
   function setDrawer(kind){
-    if(kind==='edit'||kind==='shop')kind=null;
+    if(kind==='edit'&&!editMode)kind=null;
+    if(kind==='shop')kind=null;
     drawer=kind;compactHud.hidden=!kind;
     for(const b of panelButtons)b.setAttribute('aria-pressed',String(b.dataset.panel===kind||(b.dataset.panel==='walk'&&walkMode)||(b.dataset.panel==='edit'&&editMode)));
     if(!kind)return;
@@ -2997,7 +2984,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(kind==='view')hvToggle.setAttribute('aria-expanded','true');
     if(kind==='settings')matBtn.setAttribute('aria-expanded','true');
   }
-  function collapseRail(on){railCollapsed=on;railTools.hidden=on;document.body.classList.toggle('railCollapsed',on);railToggle.setAttribute('aria-expanded',String(!on));if(on)setDrawer(null);}
+  function collapseRail(on){railCollapsed=on;railTools.hidden=on;document.body.classList.toggle('railCollapsed',on);railToggle.setAttribute('aria-expanded',String(!on));railToggle.setAttribute('aria-label',on?'Werkzeuge öffnen':'Werkzeuge verbergen');if(on)setDrawer(null);}
   let railBeforeWalk=null;
   function syncWalkRail(on){
     if(on&&railBeforeWalk===null){
@@ -3017,7 +3004,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   railToggle.addEventListener('click',()=>collapseRail(!railCollapsed));
   document.getElementById('drawerClose').addEventListener('click',()=>{setDrawer(null);railToggle.focus({preventScroll:true});});
   addEventListener('keydown',e=>{
-    if(e.code!=='Escape'||!walkMode||railCollapsed||!dialog.hidden||e.defaultPrevented)return;
+    if(e.code!=='Escape'||(!walkMode&&!compactMobile.matches)||railCollapsed||!dialog.hidden||e.defaultPrevented)return;
     if(drawer)setDrawer(null);else collapseRail(true);
     railToggle.focus({preventScroll:true});
   });
@@ -3030,10 +3017,10 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       return;
     }
     if(k==='shop'){setDrawer(drawer==='shop'?null:'shop');return;}
-    if(k==='edit'){if(!editMode)enterEditor();setDrawer(drawer==='edit'?null:'edit');return;}
+    if(k==='edit'){if(drawer==='edit'){exitEditor();setDrawer(null);}else{if(walkMode)setWalkMode(false);if(!editMode)enterEditor();if(compactMobile.matches)collapseRail(false);setDrawer('edit');}return;}
     if(editMode&&k==='view')exitEditor();
     if(walkMode&&k==='camera'){setDrawer(drawer==='walk'?null:'walk');return;}
-    if(walkMode&&k==='view')setWalkMode(false);
+    if(walkMode&&k==='view'){setWalkMode(false);if(compactMobile.matches)collapseRail(false);}
     setDrawer(drawer===k?null:k);
   });
   document.getElementById('editExit').addEventListener('click',()=>setDrawer(null));
@@ -3041,15 +3028,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('quickFloorDown').addEventListener('click',()=>{if(editMode)changeEditorFloor(houseView.floor-1);else floorDown.click();});
   document.getElementById('quickFloorUp').addEventListener('click',()=>{if(editMode)changeEditorFloor(houseView.floor+1);else if(houseView.floor===-1)selectFloor(0);else floorUp.click();});
   quickFloor.addEventListener('click',()=>{if(editMode)changeEditorFloor((houseView.floor+1)%3);else floorCycle.click();});
-  quickWalls.addEventListener('click',()=>{if(walkMode)return;setDrawer(drawer==='view'?null:'view');});
   quickRoof.addEventListener('click',()=>roofToggle.click());
   document.getElementById('quickTop').addEventListener('click',()=>topView.click());
   let quickKey='';
   function updateCompactUI(){
-    const k=[houseView.floor,houseView.mode,houseView.roof,walkMode,editMode,!!seatedState,drawer,navigation.floor,navigation.flight,currentArea].join('|');if(k===quickKey)return;quickKey=k;
+    const k=[houseView.floor,houseView.roof,walkMode,editMode,!!seatedState,drawer,navigation.floor,navigation.flight,currentArea].join('|');if(k===quickKey)return;quickKey=k;
     quickFloor.textContent=houseView.floor===-1?'Alle':floorShort[houseView.floor];
     document.getElementById('sceneMode').textContent=walkMode?'Erkundung':'Gebäudeansicht';document.getElementById('sceneFloor').textContent=currentArea==='garden'?'Privater Garten':walkMode?(navigation.flight!==null?'Treppenhaus':names[navigation.floor]):houseView.floor<0?'Alle Etagen':names[houseView.floor];document.getElementById('sceneWalkExit').hidden=!walkMode;
-    quickWalls.textContent=({auto:'Auto',full:'Hoch',half:'Halb',off:'Aus'})[houseView.mode];quickWalls.title='Wände: '+quickWalls.textContent;quickWalls.setAttribute('aria-label',quickWalls.title+' · Auswahl öffnen');
     quickRoof.setAttribute('aria-pressed',String(houseView.roof));quickStand.hidden=!seatedState;
     document.body.classList.toggle('walk-seated',walkMode&&!!seatedState);
     document.getElementById('quickFloorDown').disabled=houseView.floor===0;document.getElementById('quickFloorUp').disabled=editMode&&houseView.floor===2;
@@ -3082,6 +3067,11 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>cameraAction(b.dataset.cam)));
   document.getElementById('cameraReset').addEventListener('click',()=>cameraAction('home'));
   for(const id of ['cameraFit','sceneHome'])document.getElementById(id).addEventListener('click',()=>{goView('overview');setDrawer(null);});
+  document.getElementById('mobileBack').addEventListener('click',()=>{
+    if(editMode)exitEditor();
+    if(walkMode)setWalkMode(false);else goView('overview');
+    collapseRail(true);
+  });
   document.getElementById('sceneWalkExit').addEventListener('click',()=>{setWalkMode(false);setDrawer(null);});
   const cameraKeys=new Set();
   function typing(){return /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'');}
@@ -3149,7 +3139,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   rebuildEditorCollisions();
   // Saved layouts retained; original architecture during exploration.
   setDrawer(null);
-  collapseRail(false);
+  collapseRail(compactMobile.matches);
   goView('overview');
   applyHouseView(true);
   auditLayout();
@@ -3203,10 +3193,10 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     return houseView.floor<0?null:roomAt(houseView.floor,controls.target.x,controls.target.z);
   }
   function saveVisitUi(){visitStatus.textContent=savedVisit?'Letzte Ansicht · '+((savedVisit.area==='garden'?'Danzelots Erdbeergarten':roomById(savedVisit.room)?.name)||['Untergeschoss','Antiquariat','Obergeschoss'][savedVisit.floor]||'Gesamtgebäude'):'Noch kein Besuch gespeichert.';document.getElementById('restoreVisit').disabled=!savedVisit;}
-  function snapshotVisit(){return validateVisit({version:1,floor:houseView.floor,mode:houseView.mode,scope:houseView.scope,roof:houseView.roof,camera:camera.position.toArray(),target:controls.target.toArray(),mood:lightMood.value,room:roomFocus,area:currentArea==='garden'?'garden':null});}
+  function snapshotVisit(){return validateVisit({version:1,floor:houseView.floor,scope:houseView.scope,roof:houseView.roof,camera:camera.position.toArray(),target:controls.target.toArray(),mood:lightMood.value,room:roomFocus,area:currentArea==='garden'?'garden':null});}
   function rememberVisit(explicit=false){if(tourState||walkMode||!dialog.hidden)return;const v=snapshotVisit();if(!v)return;savedVisit=v;try{localStorage.setItem('federfuchs-visit-v1',JSON.stringify(v));}catch(e){if(explicit)visitStatus.textContent='Speicher nicht verfügbar';return;}saveVisitUi();}
-  function applyVisit(v){if(!v)return;if(walkMode)setWalkMode(false);tween=null;houseView.floor=v.floor;houseView.mode=v.mode;houseView.scope=v.scope;houseView.roof=v.roof;roomFocus=roomById(v.room)?.id||null;currentArea=v.floor===1&&v.area==='garden'?'garden':v.floor===-1?'overview':['cellar','shop','upper'][v.floor];setActiveButton(currentArea);camera.position.fromArray(v.camera);controls.target.fromArray(v.target);camera.lookAt(controls.target);controls.update();applyHouseView(true);if(clockChoice==='manual'){lightMood.value=v.mood;updateLightMood();}}
-  function focusRoom(id,duration=750){const r=roomById(id);if(!r)return;if(walkMode)setWalkMode(false);roomFocus=id;currentArea=['cellar','shop','upper'][r.floor];setActiveButton(currentArea);houseView.floor=r.floor;houseView.scope='single';houseView.roof=false;houseView.mode='auto';applyHouseView(true);const target=new THREE.Vector3(...r.focus),p=new THREE.Vector3(...r.camera);tweenCamera(fitPosition(p,target,r.radius),target,duration);roomSelect.value=id;}
+  function applyVisit(v){if(!v)return;if(walkMode)setWalkMode(false);tween=null;houseView.floor=v.floor;houseView.scope=v.scope;houseView.roof=v.roof;roomFocus=roomById(v.room)?.id||null;currentArea=v.floor===1&&v.area==='garden'?'garden':v.floor===-1?'overview':['cellar','shop','upper'][v.floor];setActiveButton(currentArea);camera.position.fromArray(v.camera);controls.target.fromArray(v.target);camera.lookAt(controls.target);controls.update();applyHouseView(true);if(clockChoice==='manual'){lightMood.value=v.mood;updateLightMood();}}
+  function focusRoom(id,duration=750){const r=roomById(id);if(!r)return;if(walkMode)setWalkMode(false);roomFocus=id;currentArea=['cellar','shop','upper'][r.floor];setActiveButton(currentArea);houseView.floor=r.floor;houseView.scope='single';houseView.roof=false;applyHouseView(true);const target=new THREE.Vector3(...r.focus),p=new THREE.Vector3(...r.camera);tweenCamera(fitPosition(p,target,r.radius),target,duration);roomSelect.value=id;}
   function setWeatherChoice(){const season=new Date().getMonth(),v=weatherChoice==='season'?([11,0,1].includes(season)?'snow':'rain'):weatherChoice;weather.rain=v==='rain';weather.snow=v==='snow';outdoorRain.material.color.setHex(weather.snow?0xe5edf1:0xacc1d0);outdoorRain.material.opacity=weather.snow?.66:.20;weatherBtn.textContent=weather.snow?'Schnee: an':weather.rain?'Regen: an':'Regen: aus';weatherBtn.setAttribute('aria-pressed',String(weather.rain||weather.snow));paintRain(0,0);}
   function syncTime(t){if(t-lastClockCheck<30000)return;lastClockCheck=t;if(clockChoice==='real'){const mood=naturalMood(new Date().getHours());if(lightMood.value!==mood){lightMood.value=mood;updateLightMood();}}if(weatherChoice==='season')setWeatherChoice();}
   const tourVeil=document.getElementById('tourVeil');
@@ -3400,10 +3390,10 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=055',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=057',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   const initialArea=entryArea(location.search);
-  if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
+  if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});
   animate();
   installShopFinish();
