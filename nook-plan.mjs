@@ -2,6 +2,7 @@
 export const NOOK=Object.freeze({
   door:[7.04,-1.50],
   spawn:[7.03,-.57],
+  spawnYaw:3.34,
   sofa:[6.10,2.77],
   hearth:[7.85,3.65],
   table:[7.91,.54],

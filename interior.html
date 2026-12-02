@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=054">
+</style><link rel="stylesheet" href="interior-touch.css?v=055">
 </head>
 <body>
 <div id="app"></div>
@@ -468,6 +468,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   import {GARDEN,shopDomain,gardenBlocked} from './garden-plan.js';
   import {buildGarden} from './garden-scene.js';
   import {NOOK,NOOK_OBSTACLES,entryArea,isInNook} from './nook-plan.mjs';
+  import {PUBLIC_VERO,samplePublicVero} from './vero-public.mjs';
 
   const loading = document.getElementById('loading');
   const error = document.getElementById('error');
@@ -1564,16 +1565,28 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const dogTail=new THREE.Group();dogTail.position.set(0,.25,.30);louie.add(dogTail);tube(dogTail,[[0,0,0],[0,.10,.13],[0,.23,.17]],.027,dogMat);
   const dogLegs=[];for(const x of [-.12,.12])for(const z of [-.23,.22]){const leg=new THREE.Group();leg.position.set(x,.15,z);louie.add(leg);oval(leg,dogMat,0,-.07,0,.055,.11,.05);oval(leg,dogWhite,0,-.14,-.025,.052,.043,.075);dogLegs.push(leg);}
   const silver=new THREE.MeshStandardMaterial({color:0xd3d9df,metalness:.34,roughness:.35}),jointMat=new THREE.MeshStandardMaterial({color:0x414650,roughness:.62}),amber=new THREE.MeshBasicMaterial({color:0xe3a74d});
-  const vero=artifact('vero','Veronimus von Federfunkel','Veronimus, der Antiquar. Diese Spielfigur ist nicht mit dem bestehenden Vero-Chat verbunden.',6.58,levels.upper+.175,-3.24,Math.PI*.18);
+  const vero=artifact('vero','Veronimus von Federfunkel','Veronimus, der Antiquar. Er schaut aus dem Rundfenster oder liest in der Lesehöhle. Diese Spielfigur ist nicht mit dem bestehenden Vero-Chat verbunden.',PUBLIC_VERO.window[0],levels.upper+.175,PUBLIC_VERO.window[1],-1.24);
+  vero.userData.localResident='vero-public-demo';
   const torso=oval(vero,silver,0,1.18,0,.22,.33,.135);oval(vero,jointMat,0,.79,0,.16,.13,.11);
   const veroHead=new THREE.Group();veroHead.position.set(0,1.63,0);vero.add(veroHead);oval(veroHead,silver,0,0,0,.13,.185,.13);
   for(const x of [-.049,.049]){oval(veroHead,jointMat,x,.022,-.112,.036,.022,.02);oval(veroHead,amber,x,.022,-.129,.019,.012,.006);}
   oval(veroHead,silver,0,-.032,-.123,.018,.034,.021);
-  const armJoints=[],legJoints=[];
+  const armJoints=[],veroLegs=[];
   for(const side of [-1,1]){
     const arm=new THREE.Group();arm.position.set(side*.25,1.39,0);vero.add(arm);oval(arm,jointMat,0,0,0,.067,.07,.067);oval(arm,silver,0,-.14,0,.065,.17,.06);oval(arm,jointMat,0,-.30,0,.05,.055,.05);oval(arm,silver,0,-.43,0,.052,.14,.052);oval(arm,silver,0,-.56,0,.045,.07,.04);armJoints.push(arm);
-    const leg=new THREE.Group();leg.position.set(side*.10,.78,0);vero.add(leg);oval(leg,silver,0,-.16,0,.081,.20,.077);oval(leg,jointMat,0,-.37,0,.061,.065,.06);oval(leg,silver,0,-.53,0,.06,.18,.058);oval(leg,silver,0,-.72,-.045,.069,.055,.13);legJoints.push(leg);
+    const leg=new THREE.Group();leg.position.set(side*.10,.78,0);vero.add(leg);oval(leg,silver,0,-.16,0,.081,.20,.077);
+    const knee=new THREE.Group();knee.position.y=-.37;leg.add(knee);oval(knee,jointMat,0,0,0,.061,.065,.06);oval(knee,silver,0,-.16,0,.06,.18,.058);oval(knee,silver,0,-.35,-.045,.069,.055,.13);veroLegs.push([leg,knee]);
   }
+  // The held object is a real two-leaf book, independent of any manuscript or chat.
+  const veroBook=new THREE.Group();veroBook.position.set(0,1.10,-.44);veroBook.rotation.x=.22;veroBook.visible=false;vero.add(veroBook);
+  const veroPageGroups=[];
+  for(const side of [-1,1]){
+    const leaf=new THREE.Group();veroBook.add(leaf);veroPageGroups.push(leaf);
+    addMesh(new THREE.BoxGeometry(.152,.019,.217),darkMat,side*.075,-.016,0,leaf);
+    addMesh(new THREE.BoxGeometry(.143,.018,.200),paperMat,side*.074,0,0,leaf);
+    for(let i=0;i<5;i++)addMesh(new THREE.BoxGeometry(.089,.002,.003),darkMat,side*.076,.010,-.061+i*.029,leaf,false,false);
+  }
+  const veroStill=matchMedia('(prefers-reduced-motion: reduce)');
   const lio=createLioResident(THREE,{house,counter,stove,louie});
   let dogExcitedUntil=0,veroGreetingUntil=0;
   function animateResidents(t){
@@ -1581,9 +1594,24 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     dogTail.rotation.y=Math.sin(t*(excited?12:3))*(excited?.65:.16);dogHead.rotation.y=Math.sin(t*1.2)*.12;dogHead.rotation.x=Math.sin(t*1.7)*.04;
     const breath=1+.018*Math.sin(t*(lio.atFire?1.15:2));
     louie.scale.y=(lio.atFire?.85:1)*breath;
-    veroHead.rotation.y=Math.sin(t*.65)*.18;
-    armJoints[1].rotation.z=t<veroGreetingUntil?-.95-.17*Math.sin(t*8):-.08;
-    armJoints[0].rotation.z=.10;
+    const pose=samplePublicVero(t,{still:veroStill.matches});
+    const step=t*11,walking=pose.walk,reading=pose.reading, greeting=t<veroGreetingUntil;
+    vero.position.set(pose.x,levels.upper+.175+.015*walking*Math.abs(Math.sin(step)),pose.z);
+    vero.rotation.y=pose.yaw;
+    veroHead.rotation.y=Math.sin(t*.90)*(.18-.14*reading);
+    veroHead.rotation.x=-.24*reading+.027*walking*Math.sin(step);
+    for(let i=0;i<2;i++){
+      const side=i===0?-1:1,stepPhase=step+(i*Math.PI),a=armJoints[i],veroLeg=veroLegs[i];
+      veroLeg[0].rotation.x=Math.sin(stepPhase)*.33*walking;
+      veroLeg[1].rotation.x=-.22*Math.max(0,Math.sin(stepPhase))*walking;
+      a.rotation.x=.23*Math.sin(stepPhase+Math.PI)*walking+reading*.98;
+      a.rotation.z=-side*(.10+reading*.19);
+    }
+    if(greeting){armJoints[1].rotation.x=.20;armJoints[1].rotation.z=1.48+.18*Math.sin(t*8);}
+    veroBook.visible=reading>.27&&!greeting;
+    veroBook.position.y=1.10-.16*(1-reading);
+    veroBook.rotation.z=.018*Math.sin(t*1.3);
+    for(let i=0;i<2;i++)veroPageGroups[i].rotation.z=(i===0?-1:1)*1.32*(1-pose.open);
   }
   // Room-specific finishes and original miniature props.
   const tileTex=canvasTexture((c,w,h)=>{const rand=seededRandom(17);c.fillStyle='#6f6e61';c.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const x=i*w/8,y=j*h/8,v=155+Math.floor(rand()*22);c.fillStyle=(i+j)%2?'#547074':'rgb('+v+','+(v-5)+','+(v-15)+')';c.fillRect(x+2,y+2,w/8-4,h/8-4);c.strokeStyle='#ffffff28';c.strokeRect(x+3,y+3,w/8-6,h/8-6);}},512,512,1,1);
@@ -1789,7 +1817,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     shop:{pos:new THREE.Vector3(0, elevations[1]+1.65, 3.95), yaw:0},
     upper:{pos:new THREE.Vector3(-1.43, elevations[2]+1.65, 3.9), yaw:0},
     cellar:{pos:new THREE.Vector3(0, elevations[0]+1.65, 3.95), yaw:0},
-    nook:{pos:new THREE.Vector3(NOOK.spawn[0], elevations[2]+1.65, NOOK.spawn[1]), yaw:Math.PI},
+    nook:{pos:new THREE.Vector3(NOOK.spawn[0], elevations[2]+1.65, NOOK.spawn[1]), yaw:NOOK.spawnYaw},
     garden:{pos:new THREE.Vector3(...GARDEN.spawn),yaw:0},
   };
   let roomFocus=null;
@@ -3372,7 +3400,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=054',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=055',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   const initialArea=entryArea(location.search);
   if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}

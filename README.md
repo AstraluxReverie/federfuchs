@@ -197,3 +197,7 @@ Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit
 - Der Zugang liegt in der Schreibstube im Obergeschoss: Das Bücherregal sitzt auf einem beweglichen Scharnier in einer echten Wandöffnung. In der Nähe über „Geheimregal öffnen“ oder **E** öffnen und zu Fuß durchgehen. Der Badezimmerdurchgang wurde geschlossen.
 - Eigenes Bücherregal, Rundfenster mit Bleiruten, Steinverkleidung am Kamin, blaues Sofa mit Blick zum Kamin und ein benutzbarer Lesetisch. Die vorhandenen Lauf-, Lese- und Sitzfunktionen bleiben erhalten.
 - Direktstart: `interior.html?v=054&raum=lesehoehle`. Die öffentliche 3D-Szene ist ein eigenständiges Modell, sie liest keinen privaten Kaminabend-Spielstand.
+
+### 0.55 · Ein beweglicher Veronimus in der Lesehöhle
+- Die öffentliche Veronimus-Spielfigur wechselt sichtbar zwischen Rundfenster und Leseplatz, öffnet ein modelliertes Buch und winkt beim Antippen zurück. In der Einstellung „Bewegung reduzieren“ bleibt sie lesend stehen.
+- Die Spielfigur spielt nur lokale Animationen ab. Sie übernimmt keine Antworten, Texte, Handlungen oder gespeicherten Zustände aus dem privaten Kaminabend.
