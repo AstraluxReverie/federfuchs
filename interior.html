@@ -448,6 +448,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
 <script type="module">
+  import {shopFinishChunks,reachesShopFixture} from "./shop-finish.mjs?v=048";
   import {createLioResident} from "./lio-resident.js?v=047";
   import {smoothValue,lookDragDelta} from './smooth-input.mjs?v=044';
   import {createWalkPinch} from "./walk-zoom.mjs?v=042";
@@ -1104,11 +1105,13 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   // ===== SHOP =====
   // left wall shelving
   bookShelf(-8.10,levels.shop+.175,-3.5,1.78,2.40,.86).rotation.y=Math.PI/2;
-  bookShelf(-8.35,levels.shop+.2,1.3,2.25,3.3,.48).rotation.y=Math.PI/2;
+  const shopWestShelf=bookShelf(-8.35,levels.shop+.2,1.3,2.25,3.3,.48);
+  shopWestShelf.rotation.y=Math.PI/2;
   // right wall shelving
   for(const z of [-3.5,1.3]) bookShelf(8.35, levels.shop+.2, z, 2.25, 3.3, .48).rotation.y=-Math.PI/2;
   // rear wall shelving central
-  for(const x of [-6,-4,4,6]) bookShelf(x, levels.shop+.2, -4.75, 1.8, 3.3, .38);
+  const shopRearShelves=new Map();
+  for(const x of [-6,-4,4,6])shopRearShelves.set(x,bookShelf(x,levels.shop+.2,-4.75,1.8,3.3,.38));
 
   // central aisle rug
   rug(-4.7, levels.shop+.19, -.1, 2.7, 3.1);
@@ -1177,9 +1180,11 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   // The cutaway front is intentionally open; no floating entrance door.
 
   // ceiling lamps
-  lamp(-5.2, levels.shop+3.65, -1.3, 0xffd39a, 2.8, 11);
-  lamp(0.2,  levels.shop+3.8,  .5, 0xffce8c, 3.2, 12);
-  lamp(5.6,  levels.shop+3.55,-1.6,0xffd8a2, 2.6, 11);
+  const shopLegacyLamps=[
+    lamp(-5.2, levels.shop+3.65, -1.3, 0xffd39a, 2.8, 11),
+    lamp(0.2,  levels.shop+3.8,  .5, 0xffce8c, 3.2, 12),
+    lamp(5.6,  levels.shop+3.55,-1.6,0xffd8a2, 2.6, 11)
+  ];
 
   // ===== UPPER =====
   // hallway central
@@ -1731,8 +1736,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   lightMood.addEventListener('change',updateLightMood);updateLightMood();
 
   // subtle ambient glows by levels
+  let shopWindowLight=null;
   [[levels.cellar+2.2,0xffcf98,.28],[levels.shop+2.2,0xffddb0,.35],[levels.upper+2.2,0xffe0bc,.25]].forEach(([y,col,int])=>{
-    const pl = new THREE.PointLight(col, int, 35, 2); pl.position.set(0,y,0); scene.add(pl);
+    const pl = new THREE.PointLight(col, int, 35, 2); pl.position.set(0,y,0);scene.add(pl);if(y===levels.shop+2.2)shopWindowLight=pl;
   });
 
   // Camera preset views and free exploration
@@ -1909,9 +1915,11 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   obstacle(0,-8.05,-.10,.70,1.32);
   obstacle(2,7.03,2.5,2.72,1.20);obstacle(2,7.85,3.65,.83,.74);obstacle(2,6.50,1.05,.76,.55);obstacle(2,6.05,3.92,.46,.46);
   const RADIUS=.19;
+  let shopFinish=null;
+  function shopFinishCollides(x,z){return Boolean(shopFinish)&&reachesShopFixture(x,z,RADIUS,shopFinish.parts.ShopLibraryLadder.visible);}
   function hitRect(x,z,r,pad=RADIUS){return x>r.x0-pad&&x<r.x1+pad&&z>r.z0-pad&&z<r.z1+pad;}
   function solid(x,z,floor){
-    if(floor===1){if(!shopDomain(x,z,RADIUS))return true;if(z<-5.55&&gardenBlocked(x,z,RADIUS))return true;}
+    if(floor===1){if(shopFinishCollides(x,z)||!shopDomain(x,z,RADIUS))return true;if(z<-5.55&&gardenBlocked(x,z,RADIUS))return true;}
     else if(x<-8.63||x>8.63||z<-4.94||z>4.94)return true;
     const foot=elevations[floor]+.05,head=elevations[floor]+1.70;
     if(wallBoxes.some(r=>head>r.y0+.01&&foot<r.y1-.01&&hitRect(x,z,r)))return true;
@@ -2054,7 +2062,11 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(walkMode&&hit.distance>3.0){flashHint('Geh etwas näher heran.');return;}
     // Prevent selecting through opaque geometry. Gold spine decorations may sit just ahead of a book.
     const front=opaqueFirst();
-    if(front&&front.distance<hit.distance-.075)return;
+    if(front&&front.distance<hit.distance-.075){
+      let shelfSource=null;
+      for(let o=front.object;o&&!shelfSource;o=o.parent)shelfSource=o.userData.shopShelfSource??null;
+      if(hit!==bookHit||shelfSource!==hit.object.parent||front.distance<hit.distance-.24)return;
+    }
     if(hit===bookHit){const id=hit.object.userData.bookIds[hit.instanceId];if(Number.isInteger(id))readBook(id);return;}
     if(walkMode){for(let o=hit.object;o;o=o.parent){const e=editItems.find(v=>v.o===o&&(v.kind==='chair'||v.kind==='sofa'));if(e){offerSeat(e);return;}}}
     for(let o=hit.object;o;o=o.parent){if(o.userData.inspectId){if(o.userData.inspectId==='window'){const matches=casements.filter(c=>c.group===o);const open=!matches.some(c=>c.open);for(const c of matches)c.open=open;flashHint(open?'Fenster geöffnet':'Fenster geschlossen');}else inspect(o.userData.inspectId);break;}}
@@ -2544,6 +2556,75 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   }
   const wallEntries=new Map(visualWalls.map(v=>[v.m,v]));
   const attachments=house.children.filter(o=>o.userData.cutaway&&!wallEntries.has(o));
+  // The new visible room layer is separate from movement, doors and reading.
+  const hiddenPickMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:THREE.DoubleSide});
+  const shopReplacements=[
+    ['ShopShelfWestEntrance',shopWestShelf],
+    ['ShopShelfRearWestA',shopRearShelves.get(-6)],
+    ['ShopShelfRearWestB',shopRearShelves.get(-4)]
+  ].map(([name,shelf])=>({
+    name,shelf,origin:shelf.position.clone(),rotation:shelf.quaternion.clone(),scale:shelf.scale.clone(),
+    visual:[],bookMeshes:[],switched:false,chunk:null
+  }));
+  for(const r of shopReplacements)r.shelf.traverse(o=>{
+    if(!o.isMesh)return;
+    if(Array.isArray(o.userData.bookIds))r.bookMeshes.push({o,material:o.material,cast:o.castShadow});
+    else r.visual.push({o,visible:o.visible});
+  });
+  const lampMeshes=shopLegacyLamps.flatMap(g=>g.children).filter(x=>x.isMesh);
+  function paintShopFinish(selection,scope,mode){
+    if(!shopFinish)return;
+    const allowed=floorAllowed(1,selection,scope);
+    shopFinish.root.visible=allowed;
+    shopFinish.parts.ShopBeams.visible=allowed&&(walkMode||houseView.roof&&mode==='full');
+    shopFinish.parts.ShopShelfWestRear.visible=false; // Reserve this place for the owner's approved original GLB.
+    shopFinish.parts.ShopPerimeter.visible=allowed&&(walkMode||mode==='full');
+    const fixedLayout=allowed&&!editMode;
+    for(const r of shopReplacements){
+      const inPlace=r.shelf.position.distanceTo(r.origin)<.045&&Math.abs(r.shelf.quaternion.dot(r.rotation))>.998&&r.shelf.scale.distanceTo(r.scale)<.03;
+      const on=fixedLayout&&inPlace;
+      r.chunk.visible=on;
+      if(on===r.switched)continue;
+      r.switched=on;
+      for(const {o,visible} of r.visual)o.visible=!on&&visible;
+      for(const {o,material,cast} of r.bookMeshes){
+        o.material=on?hiddenPickMaterial:material;
+        o.castShadow=!on&&cast;
+      }
+    }
+    const ladder=shopReplacements[0].chunk.visible;
+    shopFinish.parts.ShopLibraryLadder.visible=ladder;
+    shopFinish.parts.ShopSparseIvy.visible=allowed&&fixedLayout;
+    shopFinish.parts.ShopLampFixtures.visible=allowed;
+    for(const o of lampMeshes)o.visible=!allowed;
+    if(shopFinish.parts.ShopBeams.visible){
+      for(const o of attachments){const c=o.userData.cutaway;if(c.floor===1&&c.kind==='ceiling')o.visible=false;}
+    }
+    if(shopWindowLight&&allowed){
+      shopWindowLight.position.set(4.0,levels.shop+2.25,4.75);
+      shopWindowLight.color.setHex(0x9cbbe8);
+      shopWindowLight.intensity=.93;
+      shopWindowLight.distance=6.2;
+    }
+  }
+  async function installShopFinish(){
+    try{
+      const {GLTFLoader}=await import('./vendor/loaders/GLTFLoader.js');
+      const {scene:root}=await new GLTFLoader().loadAsync('./assets/federfuchs-shop-slice.glb?v=048');
+      const parts=Object.fromEntries(shopFinishChunks.map(name=>[name,root.getObjectByName(name)]));
+      if(shopFinishChunks.some(name=>!parts[name]))throw Error('Erdgeschoss: Raummodell unvollständig');
+      root.name='Federfuchs · Eingang und Theke';
+      root.traverse(o=>{
+        if(!o.isMesh)return;
+        o.receiveShadow=true;
+        o.castShadow=true;
+      });
+      parts.ShopFloorboards.traverse(o=>{if(o.isMesh)o.castShadow=false;});
+      for(const r of shopReplacements){r.chunk=parts[r.name];r.chunk.userData.shopShelfSource=r.shelf;}
+      house.add(root);shopFinish={root,parts};
+      applyHouseView(true);
+    }catch(error){console.warn('Erdgeschoss bleibt bei vorhandener Ausstattung:',error);}
+  }
   let lastHouseKey='';
   function applyHouseView(force=false){
     const sideX=camera.position.x>1?1:camera.position.x<-1?-1:0,sideZ=camera.position.z<-1?-1:1;
@@ -2575,6 +2656,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       if(!walkMode&&houseView.roof&&selection>=0&&o.userData.floorPlate===selection+1)o.visible=true;
       if(stair&&selection!==-1&&scope==='single'&&tall)o.visible=false;
     }
+    paintShopFinish(selection,scope,activeWallMode);
     roofSlab.visible=walkMode||(houseView.roof&&(selection===-1||selection===2));
     actualRoof.visible=!walkMode&&houseView.roof&&(selection===-1||selection===2);
     // The UI remains present in walk mode, with visual controls disabled.
@@ -3209,11 +3291,12 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=047',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=048',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   if(new URLSearchParams(location.search).get('entry')==='door'){currentArea='shop';houseView.floor=1;houseView.mode='full';houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}
   requestAnimationFrame(()=>{loading.classList.add('hide');});
   animate();
+  installShopFinish();
   setTimeout(()=>{if(qualityEl.value!=='low')loadDetails();else{installLocalOriginals().then(()=>{rebuildEditorCollisions();auditLayout();});enableRayAcceleration();modelStatus.textContent='Detailmaterialien auf Wunsch unter Optionen laden';}},1700);
 
 </script>

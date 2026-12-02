@@ -160,3 +160,9 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 
 - Die charakteristischen Nähte am Kopf, an Brust, Ohren, Pfoten und Schwanz sind zusätzlich als sichtbare Garnstiche modelliert. Königsblaue Stoffaugen bleiben im warmen, schwachen Testlicht erkennbar. Der Plüsch und alle vier Animationen aus der vorherigen Fassung bleiben erhalten.
 - Der Vorher-nachher-Vergleich wurde mit beiden GLB-Dateien unter demselben gedämpften Licht gerendert. Das neue GLB wurde in Blender und mit dem Three.js-Lader geprüft. Die iPhone-Sichtprüfung ist separat.
+
+## Version 0.48 – Vom Eingang zur Theke
+
+- Erster zusammenhängender begehbarer Innenabschnitt im Erdgeschoss: durchgehende abgenutzte Dielen, Balken und Wandvertäfelung, holzgerahmte Regale mit Büchern, Bibliotheksleiter, Messingleuchten und ein mitternachtsblaues Sofa hinter dem rechten Schaufenster. Die vorhandenen warmen Lampen arbeiten mit kühlerem Fensterlicht.
+- Türen und Fenster, Lio und sein Tresen, das freigegebene Originalregal sowie die Treppenöffnungen und übrigen Räume bleiben erhalten. Für Sofa und Leiter sind die Hindernisgrenzen separat erfasst. Der gangbare Weg führt vom Eingang vor der Treppenöffnung nach links zur Theke.
+- Das Modell ist echte Geometrie, keine Fototapete. 453 geometrische Wegpunkte, Raummaße, GLB-Import und 28 technische Tests wurden geprüft. Die Renderansichten sind ein Modellcheck, keine iPhone-Aufnahmen. Hier beginnt der Innenausbau, nicht ein fertiges Haus oder eine neue Lesehöhle.
