@@ -120,3 +120,13 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Auf Touch-Geräten ersetzen zwei beschriftete Vier-Richtungsfelder die runden Sticks im Gehmodus. Links laufen, rechts schauen, ohne Wischen. Kurz tippen ergibt einen kleinen Impuls; Halten bewegt weiter, bis man loslässt. Zum Umsehen kann man weiterhin direkt über die Szene ziehen.
 - „UI ausblenden“ versteckt die gesamte Bedienoberfläche einschließlich der Richtungstasten. Ein kurzer Tipp auf die Szene oder Escape bringt sie zurück. Ein Wisch bleibt ein Wisch und blendet die Oberfläche nicht ungewollt ein.
 - Desktop-Tastatursteuerung, bestehende Kollisionen und die Straßenansicht bleiben unverändert. Technisch geprüft mit elf automatisierten Tests und Syntaxprüfung. Eigene Sichtabnahme auf dem iPhone steht aus.
+
+## Version 0.42 – Zwei Finger zum Zoomen
+
+- Auch im Gehmodus vergrößern zwei auseinandergezogene Finger die Ansicht; zusammenziehen verkleinert sie. Position und Blickrichtung verändern sich beim Zoomen nicht. Nach einem Pinch wird der verbleibende Finger erst nach einer neuen Berührung als Blickgeste verwendet. Bestehende Übersichtsgesten und Richtungstasten bleiben erhalten.
+- Die Gestenlogik ist automatisiert geprüft. Das Bediengefühl auf dem iPhone wird getrennt beurteilt.
+
+### Als Nächstes: Lios erster Tagesablauf
+
+- In Arbeit: Lio als animiertes 3D-Modell, mit Begrüßung und Lesen am Tresen sowie einem abendlichen Schlafplatz bei Louie am Kamin.
+- Spätere Ideen, noch nicht umgesetzt: selbstständig zwischen den Regalen und zur Schreibstube gehen und auf gefundene Bücher aufmerksam machen.
