@@ -5,12 +5,12 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('Eingangsseiten sind identisch und funktionieren ohne JavaScript über einen echten Link', () => {
   const page = read('index.html');
   assert.equal(page, read('entrance.html'));
-  assert.match(page, /<a [^>]+href="interior\.html\?v=039&amp;entry=door"/);
-  assert.match(page, /assets\/buchhaim-panorama\.webp\?v=039/);
+  assert.match(page, /<a [^>]+href="interior\.html\?v=040&amp;entry=door"/);
+  assert.match(page, /assets\/buchhaim-strasse\.webp\?v=040/);
   assert.doesNotMatch(page, /type="file"/);
 });
 test('Motive, freigestellte Bedienelemente und Türflügel liegen im Release', () => {
-  for(const name of ['buchhaim-panorama','tuerfluegel','blick-links','blick-rechts','blick-oben','blick-unten','buchmenue','tuerblick']){
+  for(const name of ['buchhaim-strasse','tuerfluegel','blick-links','blick-rechts','blick-oben','blick-unten','buchmenue','tuerblick']){
     const b=readFileSync(new URL('../assets/'+name+'.webp',import.meta.url));
     assert.equal(b.toString('ascii',0,4),'RIFF', name);
     assert.equal(b.toString('ascii',8,12),'WEBP', name);
@@ -27,14 +27,14 @@ test('Bewegungsgrenzen halten das Bild bei jedem Blick vollständig in der Bühn
       assert(q.height*q.look.zoom/2-Math.abs(q.y)>=h/2-.001);
       assert(Math.abs(look.x)<=1&&Math.abs(look.y)<=1);
     }
-    assert(sceneLayout(w,h,{x:1,y:0,zoom:1.26}).x <= sceneLayout(w,h,{x:-1,y:0,zoom:1.26}).x);
+    assert(sceneLayout(w,h,{x:1,y:0,zoom:1}).x <= sceneLayout(w,h,{x:-1,y:0,zoom:1}).x);
   }
 });
 test('Aktuelle Version und 3D-Türeinstieg bleiben gekoppelt',()=>{
   const inside=read('interior.html');
   assert.match(inside,/get\('entry'\)==='door'[^{]*\{[^}]*currentArea='shop'[^}]*setWalkMode\(true\)/);
-  assert.match(inside,/sw\.js\?v=039/);
-  assert.match(read('sw.js'),/federfuchs-assets-v039/);
+  assert.match(inside,/sw\.js\?v=040/);
+  assert.match(read('sw.js'),/federfuchs-assets-v040/);
 });
 test('Originalregal steht im Manifest und ist ein vollständiges GLB v2',()=>{
   const manifest=JSON.parse(read('assets/manifest.json'));

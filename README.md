@@ -107,3 +107,10 @@ Nutzer möchte eigenständige zusammenhängende Umsetzung, alternative Lösungsw
 - Das registrierte Originalregal liegt bereits als vollständiges GLB v2 im Repository. Keine neue Wendeltreppe und keine Änderung am Grundriss oder an der Möblierung.
 - Technisch: `node --test tests/eingang.test.mjs`, Syntaxprüfungen, Bildformate und ein abgeglichener Release-Cache v039. Browser- und Sichtabnahme auf dem iPhone bleiben offen.
 - Nächste Arbeiten: zusätzliche echte Bildinformation außerhalb des bestehenden Straßenbilds; finaler Fassadenabgleich mit der Innenwelt; Podeste, Durchgänge und geplante Treppe mit integriertem Bücherregal.
+
+## Version 0.40 – Auf dem Pflaster von Buchhaim
+
+- Start auf der Straße vor dem Laden. Der Blick geht aus demselben Standort nach links, rechts, oben und unten; dabei ändert sich nur der Ausschnitt, nicht die Zoomstufe.
+- Das Ausgangsmotiv liegt in der Mitte eines breiteren Straßenbildes. Neu sichtbar sind Fassaden und Gasse an beiden Seiten, Abendhimmel oben und nasses Kopfsteinpflaster unten. Die Erweiterungen wurden an die Originalperspektive und das vorhandene Licht angepasst. Es gibt keine Rückansicht.
+- Goldene Pfeile, Buchmenü, Wischsteuerung und Tür bleiben erhalten. Die gerichtete Außenansicht ist bildbasiert; erst hinter der Tür beginnt die frei begehbare Three.js-Innenwelt.
+- Geprüft: Originalmotiv in der Startansicht, zusätzliche Bildfläche in allen Richtungen ohne Zoom, Bildgrenzen auf verschiedenen Displayformaten, assetbasierter Einstieg und Cache v040. Die Abnahme direkt auf dem iPhone steht aus.

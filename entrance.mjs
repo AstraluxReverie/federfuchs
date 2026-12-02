@@ -1,4 +1,4 @@
-import { neutralLook, nudgeLook, sceneLayout } from './entrance-geometry.mjs?v=039';
+import { neutralLook, nudgeLook, sceneLayout, doorCenter } from './entrance-geometry.mjs?v=040';
 
 const byId = id => document.getElementById(id);
 const stage = byId('stage');
@@ -18,8 +18,8 @@ function draw(approach = false) {
   const g = sceneLayout(stage.clientWidth,stage.clientHeight,look);
   scene.style.width = g.width+'px';
   const zoom = approach ? 4.65 : g.look.zoom;
-  const x = approach ? -(0.5485-.5)*g.width*zoom : g.x;
-  const y = approach ? -(0.662-.5)*g.height*zoom : g.y;
+  const x = approach ? -(doorCenter.x-.5)*g.width*zoom : g.x;
+  const y = approach ? -(doorCenter.y-.5)*g.height*zoom : g.y;
   scene.style.transform = 'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+zoom+')';
 }
 function status() {
@@ -176,5 +176,5 @@ addEventListener('pageshow',e=>{
   draw();
 });
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.register('./sw.js?v=039',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=040',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 }
