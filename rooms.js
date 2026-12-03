@@ -1,21 +1,25 @@
-// Spatial semantics for the existing Federfuchs floor plan. Metres, not new geometry.
-export const ROOMS=Object.freeze([
- {id:'archive',name:'Historisches Archiv',floor:0,bounds:[-8.8,-3.0,-5.05,5.05],focus:[-5.6,-2.5,-.5],camera:[-2.7,1.0,8.1],radius:5.7,light:.88,rain:.20,fire:.08},
- {id:'cellarhall',name:'Kellertreppenhaus',floor:0,bounds:[-3,2.9,-5.05,5.05],focus:[0,-2.4,0],camera:[6,2,11],radius:5,light:.90,rain:.22,fire:.08},
- {id:'workshop',name:'Buchbinderei',floor:0,bounds:[2.9,6.62,-5.05,5.05],focus:[4.8,-2.6,-1],camera:[-1,1.5,7],radius:4.7,light:1.02,rain:.17,fire:.08},
- {id:'storage',name:'Lager und Katakombenzugang',floor:0,bounds:[6.62,8.8,-5.05,5.05],focus:[7.7,-2.5,1],camera:[1.3,1.5,7.2],radius:4,light:.84,rain:.12,fire:.04},
- {id:'shop',name:'Antiquariat',floor:1,bounds:[-8.8,8.8,-5.05,5.05],focus:[-.3,2.15,0],camera:[12,9,15],radius:10.2,light:1,rain:.8,fire:.16},
- {id:'bedroom',name:'Schlafzimmer',floor:2,bounds:[-8.8,-3,-5.05,.8],focus:[-6.0,7,-2.4],camera:[-1,11.8,4],radius:4.6,light:.93,rain:.8,fire:.12},
- {id:'living',name:'Wohnzimmer',floor:2,bounds:[-8.8,-6.15,.8,5.05],focus:[-7.4,7.2,3.0],camera:[-1,10.7,9],radius:3.7,light:1.0,rain:.8,fire:.23},
- {id:'kitchen',name:'Küche und Essbereich',floor:2,bounds:[-6.15,-3,.8,5.05],focus:[-4.6,7.1,2.9],camera:[1.0,10.5,9.0],radius:3.8,light:1.06,rain:.8,fire:.12},
- {id:'landing',name:'Privates Treppenhaus',floor:2,bounds:[-3,2.9,-5.05,5.05],focus:[0,7.1,0],camera:[6,12,12],radius:5.6,light:.96,rain:.35,fire:.1},
- {id:'writing',name:'Schreibstube',floor:2,bounds:[2.9,8.8,-5.05,-1.5],focus:[5.8,7.1,-2.9],camera:[.1,10.9,4],radius:4.2,light:1.04,rain:.9,fire:.16},
- {id:'bath',name:'Badezimmer',floor:2,bounds:[2.9,5.45,-1.5,3.5],focus:[4.2,7.1,1.2],camera:[-1,11,7],radius:3.4,light:1.08,rain:.4,fire:.06},
- {id:'wc',name:'Separates WC',floor:2,bounds:[2.9,5.45,3.5,5.05],focus:[4.2,7.1,4.2],camera:[.1,10.5,10],radius:2.5,light:1.05,rain:.35,fire:.03},
- {id:'nook',name:'Geheime Lesehöhle',floor:2,bounds:[5.45,8.8,-1.5,5.05],focus:[7.0,7.15,2.4],camera:[12,10.6,9.5],radius:4.1,light:.91,rain:1,fire:1}
-]);
-export const TOUR=Object.freeze(['shop','archive','workshop','bedroom','living','writing','nook']);
-export function roomAt(floor,x,z){return ROOMS.find(r=>r.floor===floor&&x>=r.bounds[0]&&x<=r.bounds[1]&&z>=r.bounds[2]&&z<=r.bounds[3])||null;}
+// Live room names/lookup share the same boundaries as doors and partitions.
+import {ROOM_ZONES,planRoomAt} from './building-plan.mjs';
+import {WEST_RECESSES} from './plan-windows.mjs';
+const fav={shop:[-3.25,.92],salon:[6.5,1.38],backroom:[4.20,-3.75],'staff-wc':[7.9,-3.92],
+ archive:[-4.1,-2.64],workshop:[-6.18,2.75],storage:[3.8,-3.12],vault:[4.18,1.29],
+ catacomb:[7.12,2.86],press:[-.44,3.55],cellarhall:[-.58,.65],landing:[-.64,.55],
+ bedroom:[-4.42,-3.11],living:[-6.42,3.02],kitchen:[-.86,2.91],bath:[2.22,-3.14],
+ writing:[5.88,-2.58],nook:[6.92,2.49]};
+const privateLarge=new Set(['landing','cellarhall']), compact=new Set(['staff-wc','vault','bath']);
+const simple=[];
+for(const q of ROOM_ZONES){
+ if(simple.some(r=>r.id===q.id))continue;
+ const entries=ROOM_ZONES.filter(r=>r.id===q.id),ranges=entries.map(r=>r.bounds),[x,z]=fav[q.id];
+ const union=[Math.min(...ranges.map(a=>a[0])),Math.max(...ranges.map(a=>a[1])),Math.min(...ranges.map(a=>a[2])),Math.max(...ranges.map(a=>a[3]))];
+ if (['bedroom','archive'].includes(q.id))union[0]=WEST_RECESSES[q.floor].x+.18;
+ const y=[-2.6,2.18,7.24][q.floor],roomScale=q.id==='shop'?9.0:privateLarge.has(q.id)?4.9:compact.has(q.id)?2.7:Math.max(3.2,Math.min(5.4,(union[1]-union[0])*.65));
+ simple.push(Object.freeze({id:q.id,name:q.name,floor:q.floor,bounds:union,focus:[x,y,z],camera:[x+(x>0?5.8:4.7),y+4.0,z+7.7],radius:roomScale,
+  light:q.floor===0?.89:q.id==='nook'?1.0:1.04,rain:q.id==='nook'?1:q.floor===0?.15:.64,fire:q.id==='nook'?1:q.id==='living'?.4:.10}));
+}
+export const ROOMS=Object.freeze(simple);
+export const TOUR=Object.freeze(['shop','salon','archive','workshop','bedroom','living','writing','nook']);
+export function roomAt(floor,x,z){return ROOMS.find(r=>r.id===planRoomAt(floor,x,z)?.id)??null;}
 export function naturalMood(hour){return hour>=7&&hour<17?'day':hour>=17&&hour<22?'evening':'night';}
 export function validateVisit(v){
  if(!v||v.version!==1||![-1,0,1,2].includes(v.floor)||!['single','stack'].includes(v.scope))return null;

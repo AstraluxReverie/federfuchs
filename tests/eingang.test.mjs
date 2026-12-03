@@ -5,7 +5,7 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('Eingangsseiten sind identisch und funktionieren ohne JavaScript über einen echten Link', () => {
   const page = read('index.html');
   assert.equal(page, read('entrance.html'));
-  assert.match(page, /<a [^>]+href="interior\.html\?v=057&amp;entry=door"/);
+  assert.match(page, /<a [^>]+href="interior\.html\?v=058&amp;entry=door"/);
   assert.match(page, /assets\/buchhaim-strasse\.webp\?v=040/);
   assert.doesNotMatch(page, /type="file"/);
 });
@@ -34,8 +34,8 @@ test('Aktuelle Version und 3D-Türeinstieg bleiben gekoppelt',()=>{
   const inside=read('interior.html');
   assert.match(inside,/const initialArea=entryArea\(location.search\)/);
   assert.match(inside,/setWalkMode\(true\);applyHouseView\(true\)/);
-  assert.match(inside,/sw\.js\?v=057/);
-  assert.match(read('sw.js'),/federfuchs-assets-v057/);
+  assert.match(inside,/sw\.js\?v=058/);
+  assert.match(read('sw.js'),/federfuchs-assets-v058/);
 });
 test('Originalregal steht im Manifest und ist ein vollständiges GLB v2',()=>{
   const manifest=JSON.parse(read('assets/manifest.json'));

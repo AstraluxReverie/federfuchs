@@ -95,7 +95,7 @@ test('Kontextaktion reagiert auf echte Zustandswechsel und aktualisiert nicht st
  const interaction={hidden:true,addEventListener(){},get textContent(){return txt;},set textContent(t){txt=t;writes++;}};
  const door={open:false,secret:true,g:{rotation:{y:0}},x:0,z:0};
  const scope={interaction,addEventListener(){},walkMode:true,seatedState:null,navigation:{floor:1,flight:null},
-  nearestDoor:()=>door,doors:[door],locationLabel:{},player:{pos:{x:1,z:0}}};
+  nearestDoor:()=>door,doors:[door],locationLabel:{},roomAt:()=>null,player:{pos:{x:1,z:0}}};
  vm.runInNewContext(subject,scope);
  scope.updateDoors();assert.equal(interaction.hidden,false);assert.equal(txt,'Geheimregal öffnen');
  scope.updateDoors();assert.equal(writes,1);

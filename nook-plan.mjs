@@ -1,14 +1,15 @@
 // Canonical floor-plan coordinates for the public 3D Lesehöhle. No live/private data.
+import {ACCESS_ANCHORS,planRoomAt} from './building-plan.mjs';
 export const NOOK=Object.freeze({
-  door:[7.04,-1.50],
-  spawn:[7.03,-.57],
-  spawnYaw:3.34,
+  door:ACCESS_ANCHORS.nook,
+  spawn:ACCESS_ANCHORS.nookSpawn,
+  spawnYaw:3.56,
   sofa:[6.10,2.77],
   hearth:[7.85,3.65],
   table:[7.91,.54],
   library:[7.60,4.78],
   clock:[6.05,4.58],
-  bounds:[5.45,8.80,-1.50,5.05]
+  bounds:[2.70,8.825,-.30,5.075]
 });
 export const NOOK_OBSTACLES=Object.freeze([
   [...NOOK.sofa,1.21,2.73],
@@ -22,6 +23,5 @@ export function entryArea(search){
   return q.get('raum')==='lesehoehle'?'nook':q.get('entry')==='door'?'shop':null;
 }
 export function isInNook(x,z){
-  const [x0,x1,z0,z1]=NOOK.bounds;
-  return x>x0&&x<x1&&z>z0&&z<z1;
+  return planRoomAt(2,x,z)?.id==='nook';
 }
