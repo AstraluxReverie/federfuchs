@@ -9,7 +9,7 @@ export const NOOK=Object.freeze({
   table:[7.91,.54],
   library:[7.60,4.78],
   clock:[6.05,4.58],
-  bounds:[2.70,8.825,-.30,5.075]
+  bounds:[3.04,11.925,-.30,6.125]
 });
 export const NOOK_OBSTACLES=Object.freeze([
   [...NOOK.sofa,1.21,2.73],

@@ -93,13 +93,13 @@ test('Kontextaktion reagiert auf echte Zustandswechsel und aktualisiert nicht st
  const subject=js.slice(js.indexOf('  function useDoor('),js.indexOf('  // A touch of hidden movement'));
  let writes=0,txt='';
  const interaction={hidden:true,addEventListener(){},get textContent(){return txt;},set textContent(t){txt=t;writes++;}};
- const door={open:false,secret:true,g:{rotation:{y:0}},x:0,z:0};
- const scope={interaction,addEventListener(){},walkMode:true,seatedState:null,navigation:{floor:1,flight:null},
-  nearestDoor:()=>door,doors:[door],locationLabel:{},roomAt:()=>null,player:{pos:{x:1,z:0}}};
+ const door={open:false,secret:true,floorIndex:1,leaves:[{g:{rotation:{y:0}},swing:-1}],x:0,z:0};
+ const scope={ROHBAU:true,interaction,addEventListener(){},walkMode:true,seatedState:null,navigation:{floor:1,flight:null},
+  nearestDoor:()=>door,doors:[door],sweepAllowsDoor:()=>true,RADIUS:.19,locationLabel:{},roomAt:()=>null,player:{pos:{x:1,z:0}}};
  vm.runInNewContext(subject,scope);
- scope.updateDoors();assert.equal(interaction.hidden,false);assert.equal(txt,'Geheimregal öffnen');
+ scope.updateDoors();assert.equal(interaction.hidden,false);assert.equal(txt,'Tür öffnen');
  scope.updateDoors();assert.equal(writes,1);
- scope.useDoor();assert.equal(door.open,true);scope.updateDoors();assert.equal(txt,'Regal schließen');
+ scope.useDoor();assert.equal(door.open,true);scope.updateDoors();assert.equal(txt,'Tür schließen');
  scope.seatedState={};scope.updateDoors();assert.equal(interaction.hidden,true);
  scope.useDoor();assert.equal(door.open,true);
 });

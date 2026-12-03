@@ -1,3 +1,5 @@
+import {floorContains,UPPER_SHELL} from '../shell-plan.mjs';
+import {doorFit,doorFrameBlocksPoint,leafBlocksPoint} from '../aperture-fit.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -41,17 +43,17 @@ test('actual walking collision blocks the closed secret shelf but opens both way
   const geometry=html.slice(html.indexOf('  const planDoors=new Map();'),html.indexOf('  catacombDoor.leaf.material='));
   const algorithm=html.slice(html.indexOf('  function hitRect('),html.indexOf('  function moveNav('));
   // Execute the same wall construction and physical collision source as the scene.
-  const scene=new Function('PARTITIONS','NOOK_OBSTACLES','partitionSegments','DOOR_WIDTH','inRecess','EAST_RECESSES',`
-    const levels={upper:5.1},baseByFloor=[-4.8,0,5.1],H=4.5,plasterMat=null,stoneMat=null,RADIUS=.19,elevations=[-4.625,.175,5.275];
+  const scene=new Function('PARTITIONS','NOOK_OBSTACLES','partitionSegments','DOOR_WIDTH','inRecess','EAST_RECESSES','floorContains','UPPER_SHELL','doorFit','doorFrameBlocksPoint','leafBlocksPoint',`
+    const ROHBAU=true,levels={upper:5.1},baseByFloor=[-4.8,0,5.1],H=4.5,plasterMat=null,stoneMat=null,RADIUS=.19,elevations=[-4.625,.175,5.275];
     const WEST_RECESSES=[{x:-6.65,z:-.55},{x:-6.35,z:-2.42},{x:-6.73,z:-1}];
-    const wallBoxes=[],doors=[];
+    const wallBoxes=[],doors=[],windowBarriers=[],casements=[];
     function wall(w,h,d,m,x,y,z){wallBoxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y-h/2,y1:y+h/2});}
-    function makeDoor(x,floor,z,{secret,axis}){const d={x,z,floor,axis,secret,g:{position:{x:axis==='z'?x-.62:x,z:axis==='x'?z-.62:z},rotation:{y:0}}};doors.push(d);return d;}
+    function makeDoor(x,floor,z,{secret,axis}){const fit=doorFit({axis,secret:false});const g={position:{x:axis==='z'?x+fit.hingeU:x+fit.hingeV,z:axis==='x'?z+fit.hingeU:z+fit.hingeV},rotation:{y:0}};const d={x,z,floor,floorIndex:baseByFloor.indexOf(floor),axis,secret,fit,g,leaves:[{g,axis,span:fit.leafSpan,depth:fit.leafDepth,sign:1}]};doors.push(d);return d;}
     const furniture=NOOK_OBSTACLES.map(([x,z,w,d])=>({floor:2,x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2}));
     ${geometry}
     ${algorithm}
     return {solid,secretDoor};
-  `)(PARTITIONS,NOOK_OBSTACLES,partitionSegments,DOOR_WIDTH,inRecess,EAST_RECESSES);
+  `)(PARTITIONS,NOOK_OBSTACLES,partitionSegments,DOOR_WIDTH,inRecess,EAST_RECESSES,floorContains,UPPER_SHELL,doorFit,doorFrameBlocksPoint,leafBlocksPoint);
   const {solid,secretDoor}=scene;
   const [x,z]=NOOK.door;
   assert.equal(solid(x,z,2),true);
