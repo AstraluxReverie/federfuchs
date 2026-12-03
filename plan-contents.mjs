@@ -20,7 +20,7 @@ export const PLAN_CONTENTS = Object.freeze([
   item('eg-back-shelf-a','shelf','EG','backroom',2.32,-4.75,1.47,.40,2.05,0),
   item('eg-back-shelf-b','shelf','EG','backroom',4.00,-4.75,1.47,.40,2.05,0),
   item('eg-back-table','table','EG','backroom',5.75,-4.38,1.35,.58,.77,0,{label:'Büchertisch'}),
-  item('eg-wc-sink','sink','EG','staff-wc',8.49,-2.99,.34,.39,.85,W),
+  item('eg-wc-sink','sink','EG','staff-wc',8.23,-2.99,.34,.39,.85,W),
   item('eg-wc-toilet','toilet','EG','staff-wc',7.93,-4.61,.39,.62,.79,0,{label:'Personal-WC'}),
   item('ug-archive-north-a','shelf','UG','archive',-7.72,-4.70,1.66,.47,2.18,0),
   item('ug-archive-north-b','shelf','UG','archive',-5.76,-4.70,1.66,.47,2.18,0),

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {NOOK,NOOK_OBSTACLES,entryArea,isInNook} from '../nook-plan.mjs';
 import {PARTITIONS,partitionSegments,DOOR_WIDTH} from '../building-plan.mjs';
-import {inRecess} from '../plan-windows.mjs';
+import {inRecess,EAST_RECESSES} from '../plan-windows.mjs';
 const html=readFileSync(new URL('../interior.html',import.meta.url),'utf8');
 
 test('only the exact public deep link enters the reading nook',()=>{
@@ -41,7 +41,7 @@ test('actual walking collision blocks the closed secret shelf but opens both way
   const geometry=html.slice(html.indexOf('  const planDoors=new Map();'),html.indexOf('  catacombDoor.leaf.material='));
   const algorithm=html.slice(html.indexOf('  function hitRect('),html.indexOf('  function moveNav('));
   // Execute the same wall construction and physical collision source as the scene.
-  const scene=new Function('PARTITIONS','NOOK_OBSTACLES','partitionSegments','DOOR_WIDTH','inRecess',`
+  const scene=new Function('PARTITIONS','NOOK_OBSTACLES','partitionSegments','DOOR_WIDTH','inRecess','EAST_RECESSES',`
     const levels={upper:5.1},baseByFloor=[-4.8,0,5.1],H=4.5,plasterMat=null,stoneMat=null,RADIUS=.19,elevations=[-4.625,.175,5.275];
     const WEST_RECESSES=[{x:-6.65,z:-.55},{x:-6.35,z:-2.42},{x:-6.73,z:-1}];
     const wallBoxes=[],doors=[];
@@ -51,7 +51,7 @@ test('actual walking collision blocks the closed secret shelf but opens both way
     ${geometry}
     ${algorithm}
     return {solid,secretDoor};
-  `)(PARTITIONS,NOOK_OBSTACLES,partitionSegments,DOOR_WIDTH,inRecess);
+  `)(PARTITIONS,NOOK_OBSTACLES,partitionSegments,DOOR_WIDTH,inRecess,EAST_RECESSES);
   const {solid,secretDoor}=scene;
   const [x,z]=NOOK.door;
   assert.equal(solid(x,z,2),true);

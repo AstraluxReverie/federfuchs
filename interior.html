@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Zum träumenden Federfuchs – v0.58</title>
+  <title>Zum träumenden Federfuchs – v0.60</title>
   <style>
     :root{
       --bg:#10151b;
@@ -279,7 +279,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=058">
+</style><link rel="stylesheet" href="interior-touch.css?v=060">
 </head>
 <body>
 <div id="app"></div>
@@ -322,7 +322,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.58 · Antiquariat</div>
+    <div id="sub">v0.60 · Antiquariat</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -453,15 +453,16 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   import {wallExtent,slabExtent,cameraDistance,seededRandom,checkOpenings} from './world-utils.js';
   import {validateManifest,validateGLB,dimensionsFit} from './asset-utils.js';
   import {timber,cobbles,wallpaper} from './surface-art.js';
-  import {DESIGN,automaticWallMode,motifPath,sealArtwork} from './design-standard.js?v=058';
-  import {ROOMS,TOUR,roomAt,naturalMood,validateVisit} from './rooms.js?v=058';
+  import {DESIGN,automaticWallMode,motifPath,sealArtwork} from './design-standard.js?v=060';
+  import {ROOMS,TOUR,roomAt,naturalMood,validateVisit} from './rooms.js?v=060';
   import {ANCHOR_PLAN,anchorFor} from './asset-anchors.js';
   import {moodFor,reflectionArtwork,roughnessArtwork,contactArtwork} from './lighting-art.js';
   import {flameArtwork,shaftArtwork,ROOM_FINISH,acousticImpulse,reverbFor} from './atmosphere-art.js';
   import {streetDetails,BOOK_WORLD,photoDimensions} from './world-details.js';
   import {GARDEN,shopDomain,gardenBlocked} from './garden-plan.js';
   import {PARTITIONS, ENVELOPE, DOOR_WIDTH, ACCESS_ANCHORS, partitionSegments} from './building-plan.mjs';
-  import {PLAN_WINDOWS, NOOK_ROUND, COURTYARD_DOOR_X, WEST_RECESSES, outerRuns, inRecess} from './plan-windows.mjs';
+  import {PLAN_WINDOWS, NOOK_ROUND, COURTYARD_DOOR_X, WEST_RECESSES, EAST_RECESSES, outerRuns, inRecess} from './plan-windows.mjs';
+  import {transitionRoofPatches,roofHeight,openRoofEdge} from './plan-transition-roof.mjs';
   import {PLAN_CONTENTS} from './plan-contents.mjs';
   import {PLAN_STAIRS, stepPlanStairs, planStairMeshes} from './plan-stairs.mjs';
   import {buildGarden} from './garden-scene.js';
@@ -927,8 +928,8 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const elevations=[levels.cellar+.175,levels.shop+.175,levels.upper+.175];
   const stairCut=PLAN_STAIRS.slabCutout;
   function planFloor(y,floor,cut=null,mat=floorMat){
-    const n=WEST_RECESSES[floor];
-    const xx=[-W/2,n.x,W/2],zz=[-D/2,n.z,D/2];if(cut){xx.push(cut.minX,cut.maxX);zz.push(cut.minZ,cut.maxZ);}
+    const n=WEST_RECESSES[floor],e=EAST_RECESSES[floor];
+    const xx=[-W/2,n.x,W/2],zz=[-D/2,n.z,D/2];if(e){xx.push(e.x);zz.push(e.z);}if(cut){xx.push(cut.minX,cut.maxX);zz.push(cut.minZ,cut.maxZ);}
     const xs=[...new Set(xx)].sort((a,b)=>a-b),zs=[...new Set(zz)].sort((a,b)=>a-b),parts=[];
     for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
       const left=xs[i-1],right=xs[i],near=zs[j-1],far=zs[j],x=(left+right)/2,z=(far+near)/2;
@@ -944,6 +945,34 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const actualRoof=new THREE.Group();actualRoof.userData.roof=true;house.add(actualRoof);
   const roofSlateTex=canvasTexture((c,w,h)=>{const rand=seededRandom(928);c.fillStyle='#414348';c.fillRect(0,0,w,h);for(let j=0;j<12;j++)for(let i=-1;i<8;i++){const x=(i+(j%2)*.5)*w/8,y=j*h/12,v=55+Math.floor(rand()*35);c.fillStyle='rgb('+v+','+(v+1)+','+(v+6)+')';c.fillRect(x+1,y+1,w/8-2,h/12-2);c.fillStyle='#11151c55';c.fillRect(x,y+h/12-3,w/8,3);}for(let i=0;i<3000;i++){c.fillStyle=i%2?'#ffffff09':'#11111120';c.fillRect(rand()*w,rand()*h,2,1);}},512,512,5,3);
   const roofSlate=new THREE.MeshStandardMaterial({color:0xb8b6b3,map:roofSlateTex,bumpMap:roofSlateTex,bumpScale:.025,roughness:.92});
+  // Lean-to roofs on the parts of the shop that extend beyond the upper walls.
+  const transitionRoof=new THREE.Group();transitionRoof.name='Kleine Schieferdächer über dem Erdgeschoss';transitionRoof.userData.roof=true;house.add(transitionRoof);
+  const transitionPatches=transitionRoofPatches(W,D);
+  const transitionSlate=roofSlate.clone();transitionSlate.side=THREE.DoubleSide;
+  const leanTrim=new THREE.MeshStandardMaterial({color:0x53483d,roughness:.72,side:THREE.DoubleSide});
+  function roofQuad(points,mat){
+    const geometry=new THREE.BufferGeometry(),positions=points.flat();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    const fascia=mat===leanTrim;
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>fascia?[x+z,y]:[x,z]),2));
+    geometry.setIndex([0,1,2,0,2,3]);geometry.computeVertexNormals();
+    addMesh(geometry,mat,0,0,0,transitionRoof,true,true);
+  }
+  for(const p of transitionPatches){
+    const plan=[[p.x0,p.z0],[p.x0,p.z1],[p.x1,p.z1],[p.x1,p.z0]];
+    const surface=plan.map(([x,z])=>[x,roofHeight(p,x,z,levels.upper),z]);
+    roofQuad(surface,transitionSlate);
+    const bottom=plan.map(([x,z])=>[x,4.925,z]);
+    roofQuad([...bottom].reverse(),plasterMat);
+    for(let i=0;i<4;i++)if(openRoofEdge(p,i,transitionPatches)){
+      const j=(i+1)%4;roofQuad([surface[i],surface[j],bottom[j],bottom[i]],leanTrim);
+      const eave=p.axis==='z'&&i===3||p.axis==='x'&&i===2;
+      if(eave){
+        const [a,b]=[surface[i],surface[j]],m=addMesh(new THREE.BoxGeometry(Math.hypot(b[0]-a[0],b[2]-a[2]),.11,.095),leanTrim,(a[0]+b[0])/2,(a[1]+b[1])/2-.035,(a[2]+b[2])/2,transitionRoof,true,true);
+        m.rotation.y=-Math.atan2(b[2]-a[2],b[0]-a[0]);
+      }
+    }
+  }
   const roofRise=3.15,roofRun=D/2+.28,roofSlope=Math.atan2(roofRise,roofRun);
   for(const sign of [-1,1]){
     const roofPanel=addMesh(new THREE.BoxGeometry(W+.58,.18,Math.hypot(roofRun,roofRise)),roofSlate,0,10.075+roofRise/2,sign*roofRun/2,actualRoof);
@@ -1038,9 +1067,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   const planDoors=new Map();
   for(const line of PARTITIONS){
     const y=baseByFloor[line.floor],mat=line.floor===0?stoneMat:plasterMat;
-    const recess=WEST_RECESSES[line.floor],lo=line.axis==='z'&&line.at<recess.z+.001?Math.max(line.lo,recess.x):line.lo;
+    const recess=WEST_RECESSES[line.floor],east=EAST_RECESSES[line.floor],lo=line.axis==='z'&&line.at<recess.z+.001?Math.max(line.lo,recess.x):line.lo;
     const piece=(a,b,bottom,top)=>{
-      a=Math.max(a,lo);if(b-a<.001)return;
+      a=Math.max(a,lo);if(east&&line.axis==='z'&&line.at<=east.z+.001)b=Math.min(b,east.x-.175);if(b-a<.001)return;
       if(line.axis==='z')wall(b-a,top-bottom,.22,mat,(a+b)/2,y+(bottom+top)/2,line.at);
       else wall(.22,top-bottom,b-a,mat,line.at,y+(bottom+top)/2,(a+b)/2);
     };
@@ -1195,7 +1224,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   // writing room right rear
   table(5.5, levels.upper+.175, -2.92, 1.9,.85,.82);
   chair(5.15, levels.upper+.175, -2.05, Math.PI*.1);
-  bookShelf(7.87, levels.upper+.2, -4.65, 1.62,3.1,.42);
+  bookShelf(6.88, levels.upper+.2, -4.65, 1.62,3.1,.42);
 
   lamp(6.25, levels.upper+3.5, -2.2, 0xffd29a, 1.7, 7);
   // Window positioned by facade registry.
@@ -1598,7 +1627,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     return g;
   }
   wallAttachment(wainscot(-6.02,.755,4.0,Math.PI,2),2,null,'baseTrim');
-  wallAttachment(wainscot(7.85,-.155,1.25,Math.PI,2),2,null,'baseTrim');
+  wallAttachment(wainscot(7.70,-.155,.85,Math.PI,2),2,null,'baseTrim');
   // Dressed stone trim outside the existing window openings. No geometry across glass.
   const dressedStone=new THREE.MeshStandardMaterial({color:0xb3a28a,map:facadeTex,roughness:.92,bumpMap:facadeTex,bumpScale:.012});
   for(const v of facadeWindows){
@@ -1915,7 +1944,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   for(const [x,z,w,d] of [[-4.18,-3.08,2.52,3.25],[-6.20,-2.36,.75,1.37],[-6.05,-4.32,.90,.90],
     [-.87,4.62,2.86,.73],[-1.01,2.77,1.67,.85],[-1.52,3.60,.48,.48],[-.51,3.60,.48,.48],
     [2.33,-4.44,1.58,.78],[1.36,-2.80,.75,.43],[3.14,-2.06,.53,.74],
-    [5.50,-2.92,1.90,.85],[5.15,-2.05,.51,.51],[7.87,-4.65,1.81,.60],
+    [5.50,-2.92,1.90,.85],[5.15,-2.05,.51,.51],[6.88,-4.65,1.81,.60],
     [-7.52,1.15,1.38,.58],[-7.52,4.35,1.85,.74],[-7.55,3.10,1.02,.54],[-8.05,1.38,.34,.34]
   ])obstacle(2,x,z,w,d);
   for(const [x,z,w,d] of NOOK_OBSTACLES)obstacle(2,x,z,w,d);
@@ -2656,6 +2685,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     }
     paintShopFinish(selection,scope);
     for(const slab of roofSlabs)slab.visible=walkMode||(houseView.roof&&(selection===-1||selection===2));
+    transitionRoof.visible=walkMode||(allowed(1)&&(selection===-1||houseView.roof));
     actualRoof.visible=!walkMode&&houseView.roof&&(selection===-1||selection===2);
     // The UI remains present in walk mode, with visual controls disabled.
     floorCycle.textContent=selection===-1?'Alle':names[selection];
@@ -3323,7 +3353,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=058',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=060',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   const initialArea=entryArea(location.search);
   if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}

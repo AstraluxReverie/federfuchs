@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PLAN_WINDOWS,NOOK_ROUND,COURTYARD_DOOR_X,WEST_RECESSES,outerRuns,inRecess} from '../plan-windows.mjs';
+import {PLAN_WINDOWS,NOOK_ROUND,COURTYARD_DOOR_X,WEST_RECESSES,EAST_RECESSES,outerRuns,inRecess} from '../plan-windows.mjs';
 import {DOOR_WIDTH,PARTITIONS,partitionSegments,planRoomAt} from '../building-plan.mjs';
 import {NOOK_OBSTACLES} from '../nook-plan.mjs';
 import {PLAN_CONTENTS} from '../plan-contents.mjs';
@@ -13,7 +13,7 @@ const html=read('interior.html');
 const extract=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i,[a,b].join(' / '));return html.slice(i,j);};
 
 function sceneGeometry(){
- const inputs={PLAN_WINDOWS,NOOK_ROUND,COURTYARD_DOOR_X,WEST_RECESSES,outerRuns,inRecess,DOOR_WIDTH,PARTITIONS,partitionSegments,NOOK_OBSTACLES,PLAN_CONTENTS,checkOpenings,shopDomain,gardenBlocked};
+ const inputs={PLAN_WINDOWS,NOOK_ROUND,COURTYARD_DOOR_X,WEST_RECESSES,EAST_RECESSES,outerRuns,inRecess,DOOR_WIDTH,PARTITIONS,partitionSegments,NOOK_OBSTACLES,PLAN_CONTENTS,checkOpenings,shopDomain,gardenBlocked};
  return new Function(...Object.keys(inputs), `
    const W=18,D=10.5,H=4.5,levels={cellar:-4.8,shop:0,upper:5.1},elevations=[-4.625,.175,5.275];
    const stoneMat=null,plasterMat=null,foundationMat=null,facadeMat=null,house=null, wallBoxes=[];

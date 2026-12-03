@@ -24,7 +24,7 @@ test('Both entry pages point to the same full width asset and use updated geomet
  for(const page of ['index.html','entrance.html']){
   const html=readFileSync(new URL('../'+page,import.meta.url),'utf8');
   assert.match(html,/src="assets\/buchhaim-strassenpanorama\.webp\?v=050"/);
-  assert.match(html,/entrance\.mjs\?v=058/);
-  assert.match(html,/interior\.html\?v=058&amp;entry=door/);
+  assert.match(html,/entrance\.mjs\?v=060/);
+  assert.match(html,/interior\.html\?v=060&amp;entry=door/);
  }
 });
