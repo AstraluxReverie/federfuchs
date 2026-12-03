@@ -206,3 +206,10 @@ body.quiet #floorRail,body.reading #floorRail,body.photographing #floorRail,body
        (orientation:landscape) and (max-height:490px) and (hover:none){
   #floorRail{top:max(54px,calc(env(safe-area-inset-top) + 50px));gap:3px}
 }
+
+#floorRail #floorTopView{--floor-accent:#d9ce9e;margin-top:3px}
+#quickDock #quickTop{display:none}
+@media (orientation:landscape) and (max-height:490px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:490px) and (hover:none){
+  #floorRail #floorTopView{position:absolute;right:calc(100% + 6px);bottom:0;margin:0}
+}

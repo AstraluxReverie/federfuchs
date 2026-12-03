@@ -94,3 +94,21 @@ test('expanded rear study cannot bypass the secret door through the upper wall',
  assert.ok(scene.solid(9.60,-.30,2),'the partition reaches the enlarged side wall');
  assert.ok(!scene.solid(9.60,.05,2),'the reading nook is separately usable');
 });
+
+test('enlarged basement rooms retain real two-way doorway clearance and sealed catacombs',()=>{
+ const {solid,doors}=sceneGeometry(true);
+ assert.equal(planRoomAt(0,-2.82,3.8)?.id,'workshop');
+ assert.equal(planRoomAt(0,4.2,-1.03)?.id,'storage');
+ assert.equal(planRoomAt(0,-2.38,4)?.id,'press');
+ const checks=[['workshop',-2.60,1.55,'x'],['storage',2.12,-.55,'z']];
+ for(const [id,x,z,axis] of checks){
+  const door=doors.find(d=>d.id===id);
+  assert.deepEqual([door.x,door.z,door.axis],[x,z,axis]);
+  for(let n=-20;n<=20;n++)assert.equal(solid(x+(axis==='x'?n*.03:0),z+(axis==='z'?n*.03:0),0),false,id+' open '+n);
+  door.leaves[0].g.rotation.y=0;
+  assert.equal(solid(x,z,0),true,id+' closed');
+ }
+ const cat=doors.find(d=>d.id==='catacomb');
+ assert.equal(cat.locked,true);
+ assert.equal(solid(cat.x,cat.z,0),true);
+});

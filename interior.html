@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Zum träumenden Federfuchs – v0.62</title>
+  <title>Zum träumenden Federfuchs – v0.63</title>
   <style>
     :root{
       --bg:#10151b;
@@ -279,7 +279,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
 #hud .editLine button{flex:1 0 auto}
 #hud #editPanel .editMovement button{font-size:clamp(8px,2.2vw,11px)}
 #toolRail button small{font-size:8px;letter-spacing:0}
-</style><link rel="stylesheet" href="interior-touch.css?v=062">
+</style><link rel="stylesheet" href="interior-touch.css?v=063">
 </head>
 <body>
 <div id="app"></div>
@@ -316,6 +316,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <button type="button" class="floorJump floorJump--2" data-floor-jump="2" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13 12 5l8 8M7 11v9h10v-9M10 20v-4h4v4"/></svg><span>Wohnbereich</span></button>
   <button type="button" class="floorJump floorJump--1" data-floor-jump="1" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14l-2-5H7l-2 5Zm0 0v3a2 2 0 0 0 4 0 2 2 0 0 0 6 0 2 2 0 0 0 4 0v-3M7 15v4h10v-4"/></svg><span>Erdgeschoss</span></button>
   <button type="button" class="floorJump floorJump--0" data-floor-jump="0" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h5v4h4v4h5v4M5 20h14M5 7v13"/></svg><span>Keller</span></button>
+  <button id="floorTopView" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5zM5 11h14m-8 0v8M11 5v2m4 8v4"/></svg><span>Draufsicht</span></button>
 </nav>
 <div id="quickDock" aria-label="Schnellsteuerung">
   <div class="dockGroup"><button id="quickRoof" aria-label="Dach ein oder aus"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l9-10 9 10M6 13v7h12v-7"/></svg></button><button id="quickTop" aria-label="Draufsicht"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h16M11 4v16"/></svg></button></div>
@@ -326,7 +327,7 @@ button:focus-visible{outline:2px solid #e1deb1;outline-offset:2px}
   <div class="card">
     <div id="drawerHeader"><strong id="drawerTitle">Hausansicht</strong><button id="drawerClose" type="button" aria-label="Menü schließen">×</button></div>
     <h1>Zum träumenden Federfuchs</h1>
-    <div id="sub">v0.62 · Rohbau</div>
+    <div id="sub">v0.63 · Rohbau</div>
     <div id="toolbar">
       <button data-view="overview" class="active">Gesamtansicht</button>
       <button data-view="shop">Laden</button>
@@ -497,6 +498,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   camera.position.set(10, 12, 32);
 
   const controls = new OrbitControls(camera, renderer.domElement);
+  let topViewActive=false,topViewRoof=false;
+  const normalPolarMinimum=.035;
+
   controls.enableDamping = true;
   controls.addEventListener('start',()=>{tween=null;roomFocus=null;});
   controls.enablePan = true;
@@ -506,7 +510,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   controls.target.set(0, 7.2, 0);
   controls.minDistance = 1.4;
   controls.maxDistance = 100;
-  controls.minPolarAngle=.035;controls.maxPolarAngle = Math.PI * 0.495;
+  controls.minPolarAngle=normalPolarMinimum;controls.maxPolarAngle = Math.PI * 0.495;
 
   const root = new THREE.Group();
   scene.add(root);
@@ -1861,7 +1865,9 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   function setActiveButton(key){
     viewButtons.forEach(b=>b.classList.toggle('active', b.dataset.view===key));
   }
-  function tweenCamera(pos, target, dur=900){
+  function tweenCamera(pos, target, dur=900, keepTopView=false){
+    if(topViewActive&&!keepTopView){topViewActive=false;controls.minPolarAngle=normalPolarMinimum;}
+    if(reducedCameraMotion.matches)dur=1;
     tween = {fromPos: camera.position.clone(), fromTar: controls.target.clone(), toPos: pos.clone(), toTar: target.clone(), start: performance.now(), dur};
   }
   function fitPosition(pos,target,radius){
@@ -1905,6 +1911,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       else camera.fov=overviewFov;
       camera.updateProjectionMatrix();
     }
+    if(on&&topViewActive){topViewActive=false;controls.minPolarAngle=normalPolarMinimum;}
     if(on&&editMode)exitEditor();
     if(!on&&seatedState)leaveSeat();
     walkMode = on; tween=null;resetInput();
@@ -2741,7 +2748,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
     if(!force&&key===lastHouseKey)return;lastHouseKey=key;
     const selection=walkMode?-1:houseView.floor,scope=houseView.scope;
     const allowed=f=>floorAllowed(f,selection,scope);
-    const modeFor=c=>automaticWallMode(c.facadeSide,sideX*2,sideZ*2,walkMode);
+    const modeFor=c=>topViewActive&&!walkMode?'full':automaticWallMode(c.facadeSide,sideX*2,sideZ*2,walkMode);
     for(const {m,y,h,scaleY} of visualWalls){
       const c=m.userData.cutaway,mode=modeFor(c);
       m.visible=allowed(c.floor)&&mode==='full'&&h>.005;
@@ -2787,12 +2794,25 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   floorUp.addEventListener('click',()=>selectFloor(houseView.floor===2?-1:houseView.floor+1));
   floorScope.addEventListener('click',()=>{houseView.scope=houseView.scope==='single'?'stack':'single';applyHouseView(true);});
   roofToggle.addEventListener('click',()=>{houseView.roof=!houseView.roof;applyHouseView(true);});
-  topView.addEventListener('click',()=>{
-    if(houseView.floor===-1)houseView.floor=2;
-    houseView.roof=false;applyHouseView(true);
-    const target=new THREE.Vector3(0,baseByFloor[houseView.floor]+.2,0);
-    tweenCamera(fitPosition(target.clone().add(new THREE.Vector3(0,24,4.1)),target,10.6),target,550);
-  });
+  function toggleTopView(){
+    const floor=walkMode?navigation.floor:(houseView.floor<0?2:houseView.floor);
+    const key=['cellar','shop','upper'][floor];
+    if(!key)return;
+    if(topViewActive&&!walkMode){
+      topViewActive=false;controls.minPolarAngle=normalPolarMinimum;
+      houseView.roof=topViewRoof;goView(key);updateCompactUI();return;
+    }
+    topViewRoof=houseView.roof;
+    if(walkMode)setWalkMode(false,key);
+    topViewActive=true;controls.minPolarAngle=0;
+    roomFocus=null;currentArea=key;houseView.floor=floor;houseView.roof=false;
+    setActiveButton(key);applyHouseView(true);
+    const target=new THREE.Vector3(floor===2?1.30:0,baseByFloor[floor]+.2,floor===2?.62:0);
+    // Tiny north/south offset defines screen-up reliably without materially tilting the plan.
+    tweenCamera(fitPosition(target.clone().add(new THREE.Vector3(0,24,.0001)),target,floor===2?12.4:10.6),target,reducedCameraMotion.matches?1:500,true);
+    updateCompactUI();
+  }
+  topView.addEventListener('click',toggleTopView);
   // Existing room buttons select the corresponding floor as well, unless walking.
   for(const b of viewButtons)b.addEventListener('click',()=>{
     if(walkMode)return;
@@ -3081,12 +3101,21 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   for(const button of floorJumpButtons)button.addEventListener('click',()=>jumpToFloor(Number(button.dataset.floorJump)));
   quickRoof.addEventListener('click',()=>roofToggle.click());
   document.getElementById('quickTop').addEventListener('click',()=>topView.click());
+  const floorTopView=document.getElementById('floorTopView');
+  floorTopView.addEventListener('click',toggleTopView);
+  controls.addEventListener('start',()=>{
+    if(!topViewActive||walkMode)return;
+    topViewActive=false;controls.minPolarAngle=normalPolarMinimum;tween=null;
+    updateCompactUI();
+  });
   let quickKey='';
   function updateCompactUI(){
-    const k=[houseView.floor,houseView.roof,walkMode,editMode,!!seatedState,drawer,navigation.floor,navigation.flight,currentArea].join('|');if(k===quickKey)return;quickKey=k;
+    const k=[houseView.floor,houseView.roof,walkMode,editMode,!!seatedState,drawer,navigation.floor,navigation.flight,currentArea,topViewActive].join('|');if(k===quickKey)return;quickKey=k;
     document.getElementById('sceneMode').textContent=walkMode?'Erkundung':'Gebäudeansicht';document.getElementById('sceneFloor').textContent=currentArea==='garden'?'Privater Garten':walkMode?(navigation.flight!==null?'Treppenhaus':names[navigation.floor]):houseView.floor<0?'Alle Etagen':names[houseView.floor];document.getElementById('sceneWalkExit').hidden=!walkMode;
     const floor=walkMode?(navigation.flight===null?navigation.floor:-1):houseView.floor;
     for(const button of floorJumpButtons)button.setAttribute('aria-pressed',String(Number(button.dataset.floorJump)===floor));
+    floorTopView.setAttribute('aria-pressed',String(topViewActive));
+    topView.setAttribute('aria-pressed',String(topViewActive));
     quickRoof.setAttribute('aria-pressed',String(houseView.roof));quickStand.hidden=!seatedState;
     document.body.classList.toggle('walk-seated',walkMode&&!!seatedState);
     for(const b of panelButtons)b.setAttribute('aria-pressed',String(b.dataset.panel===drawer||(b.dataset.panel==='walk'&&walkMode)||(b.dataset.panel==='edit'&&editMode)));
@@ -3441,7 +3470,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   document.getElementById('assetLoad').addEventListener('click',loadDetails);
   document.getElementById('assetStop').addEventListener('click',()=>{originalMaterials();});
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    navigator.serviceWorker.register('./sw.js?v=062',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
+    navigator.serviceWorker.register('./sw.js?v=063',{scope:'./',updateViaCache:'none'}).then(()=>{document.getElementById('cacheInfo').textContent='Dateicache registriert · greift nach Aktivierung';}).catch(()=>{document.getElementById('cacheInfo').textContent='Dateicache nicht verfügbar · normaler Browsercache';});
   }else document.getElementById('cacheInfo').textContent='Normaler Browsercache';
   const initialArea=entryArea(location.search);
   if(initialArea){currentArea=initialArea;houseView.floor=initialArea==='nook'?2:1;houseView.scope='single';houseView.roof=false;setWalkMode(true);applyHouseView(true);}

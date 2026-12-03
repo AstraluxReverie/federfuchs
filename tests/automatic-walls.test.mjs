@@ -31,6 +31,6 @@ test('legacy saved wall modes no longer override, travel data survive',async()=>
 test('only wall chooser was removed; roof, floor, and view access remain',async()=>{
   const html=await source('interior.html');
   assert.doesNotMatch(html,/data-wallmode|quickWalls|houseView\.mode/);
-  assert.match(html,/modeFor=c=>automaticWallMode\(c.facadeSide,.*walkMode/);
+  assert.match(html,/modeFor=c=>[^\n]*automaticWallMode\(c.facadeSide,.*walkMode/);
   for(const id of ['quickRoof','quickTop','floorCycle','roofToggle','houseViewToggle']) assert.ok(html.includes('id="'+id+'"'));
 });
