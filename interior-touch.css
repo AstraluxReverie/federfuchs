@@ -176,3 +176,33 @@ body.walk #toolRail button:focus-visible,body.walk #drawerClose:focus-visible{ou
     max-height:calc(100dvh - var(--compact-top) - 61px - env(safe-area-inset-bottom));
   }
 }
+
+/* Spatial floor order and original line icons; the accent and ring identify the current floor. */
+#floorRail{
+  position:fixed;z-index:15;right:max(10px,env(safe-area-inset-right));
+  top:clamp(120px,32dvh,270px);display:grid;gap:6px;
+}
+#floorRail button{
+  --floor-accent:#a9d68c;min-height:44px;min-width:122px;padding:4px 8px;
+  display:flex;gap:7px;align-items:center;justify-content:flex-start;
+  border:1px solid #658f82;border-radius:12px;background:#102e36ed;color:#eef8e9;
+  box-shadow:0 3px 12px #081c2388;
+  font:650 11px/1 system-ui,sans-serif;white-space:nowrap;touch-action:manipulation;
+}
+#floorRail .floorJump--1{--floor-accent:#8edcc9}
+#floorRail .floorJump--0{--floor-accent:#a2c9f4}
+#floorRail svg{width:24px;height:24px;flex:none;color:var(--floor-accent)}
+#floorRail button[aria-pressed="true"]{
+  border-color:var(--floor-accent);background:#285553;box-shadow:inset 3px 0 var(--floor-accent),0 3px 12px #081c2388;
+}
+#floorRail button:focus-visible{outline:2px solid #e8ffd2;outline-offset:2px}
+body.quiet #floorRail,body.reading #floorRail,body.photographing #floorRail,body.touring #floorRail{display:none!important}
+@media (max-width:720px),(pointer:coarse),(hover:none){
+  #floorRail{top:max(76px,calc(env(safe-area-inset-top) + 60px))}
+  #floorRail button{min-width:105px;font-size:10px;padding-inline:6px;gap:5px}
+  #floorRail svg{width:22px;height:22px}
+}
+@media (orientation:landscape) and (max-height:490px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:490px) and (hover:none){
+  #floorRail{top:max(54px,calc(env(safe-area-inset-top) + 50px));gap:3px}
+}
