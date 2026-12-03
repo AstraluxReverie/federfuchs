@@ -70,3 +70,13 @@ test('with furniture in place, the actual navigation reaches every usable room a
   if(f===1)assert.equal(garden,true);
  }
 });
+
+test('cutaway updates every live roof slab without an undefined roof reference',()=>{
+ const setup=html.match(/  (?:const roofSlabs=planFloor|for\(const slab of planFloor)\(9\.9[^\n]*;[^\n]*/)?.[0];
+ assert.ok(setup);
+ const current=html.match(/  (?:roofSlab\.visible|for\(const slab of roofSlabs\))[^\n]*;/)?.[0];
+ assert.ok(current);
+ const slabs=[{userData:{},visible:false},{userData:{},visible:false}];
+ new Function('planFloor','plasterMat','walkMode','houseView','selection',setup+current)(()=>slabs,null,true,{roof:false},2);
+ assert.ok(slabs.every(s=>s.visible&&s.userData.roof));
+});

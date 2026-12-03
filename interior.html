@@ -940,7 +940,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
   planFloor(levels.cellar,0,null,stoneMat);
   planFloor(levels.shop,1,stairCut);
   planFloor(levels.upper,2,stairCut);
-  for(const slab of planFloor(9.9,2,null,plasterMat))slab.userData.roof=true;
+  const roofSlabs=planFloor(9.9,2,null,plasterMat);for(const slab of roofSlabs)slab.userData.roof=true;
   const actualRoof=new THREE.Group();actualRoof.userData.roof=true;house.add(actualRoof);
   const roofSlateTex=canvasTexture((c,w,h)=>{const rand=seededRandom(928);c.fillStyle='#414348';c.fillRect(0,0,w,h);for(let j=0;j<12;j++)for(let i=-1;i<8;i++){const x=(i+(j%2)*.5)*w/8,y=j*h/12,v=55+Math.floor(rand()*35);c.fillStyle='rgb('+v+','+(v+1)+','+(v+6)+')';c.fillRect(x+1,y+1,w/8-2,h/12-2);c.fillStyle='#11151c55';c.fillRect(x,y+h/12-3,w/8,3);}for(let i=0;i<3000;i++){c.fillStyle=i%2?'#ffffff09':'#11111120';c.fillRect(rand()*w,rand()*h,2,1);}},512,512,5,3);
   const roofSlate=new THREE.MeshStandardMaterial({color:0xb8b6b3,map:roofSlateTex,bumpMap:roofSlateTex,bumpScale:.025,roughness:.92});
@@ -2655,7 +2655,7 @@ window.addEventListener('error',(event)=>{document.getElementById('loading').cla
       if(stair&&selection!==-1&&scope==='single'&&tall)o.visible=false;
     }
     paintShopFinish(selection,scope);
-    roofSlab.visible=walkMode||(houseView.roof&&(selection===-1||selection===2));
+    for(const slab of roofSlabs)slab.visible=walkMode||(houseView.roof&&(selection===-1||selection===2));
     actualRoof.visible=!walkMode&&houseView.roof&&(selection===-1||selection===2);
     // The UI remains present in walk mode, with visual controls disabled.
     floorCycle.textContent=selection===-1?'Alle':names[selection];
