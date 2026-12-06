@@ -12,6 +12,8 @@ namespace Federfuchs.Qualia.Experimental {
     }
     public sealed class Core {
         State state = new State();
+        readonly IEpisodeSink episodes;
+        public Core(IEpisodeSink episodes=null) { this.episodes=episodes; }
         public State Snapshot => state.Copy();
         static double Unit(double x) => double.IsNaN(x)||double.IsInfinity(x)?0:Math.Max(0,Math.Min(1,x));
         public void Restore(State saved) {
@@ -25,7 +27,9 @@ namespace Federfuchs.Qualia.Experimental {
             double targetA=items.Length==0?0:Unit(items[0].Salience)*.6+Unit(items[0].Novelty)*.4;
             double targetU=items.Length==0?state.Uncertainty:items.Average(x=>Unit(x.Uncertainty));
             state.Activation+=a*(targetA-state.Activation); state.Uncertainty+=u*(targetU-state.Uncertainty);
+            var oldFocus=state.Focus;
             state.Focus=items.Length==0?null:items[0].Id; state.Time+=elapsed;
+            if(state.Focus!=null && !StringComparer.Ordinal.Equals(oldFocus,state.Focus)) episodes?.Append(new Episode{Time=state.Time,Kind="focus",Subject=state.Focus});
         }
         public string Suggest(IEnumerable<Candidate> candidates) {
             return (candidates??Enumerable.Empty<Candidate>()).Where(x=>x.Available&&!string.IsNullOrEmpty(x.Id)).Select(x=>new {x.Id,Score=Unit(x.Relevance)+state.Uncertainty*Unit(x.InformationGain)-Unit(x.Cost)}).Where(x=>x.Score>0).OrderByDescending(x=>x.Score).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault()?.Id;
@@ -33,6 +37,7 @@ namespace Federfuchs.Qualia.Experimental {
         public void ObserveOutcome(string actionId,string outcome) {
             if(string.IsNullOrWhiteSpace(actionId)||string.IsNullOrWhiteSpace(outcome)) throw new ArgumentException("Acknowledged action and outcome required");
             state.LastAction=actionId; state.LastOutcome=outcome;
+            episodes?.Append(new Episode{Time=state.Time,Kind="outcome",Subject=actionId,Value=outcome});
         }
     }
 }
