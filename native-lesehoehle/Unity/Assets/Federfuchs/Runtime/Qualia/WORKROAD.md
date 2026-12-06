@@ -18,3 +18,6 @@ Implemented host-supplied body observations, defensive copies, stale observation
 
 - [x] Host-authorized idle reflection, synthetic proposal review and provenance revalidation implemented (uncompiled).
 - [ ] Contradiction analysis, counterfactual reasoning, durable host integration and executable tests.
+
+- [x] Optional action/context prediction, confirmed-outcome learning and calibration diagnostics implemented (uncompiled).
+- [ ] Connect authenticated host outcomes, test calibration and integrate into decision policy after review.
