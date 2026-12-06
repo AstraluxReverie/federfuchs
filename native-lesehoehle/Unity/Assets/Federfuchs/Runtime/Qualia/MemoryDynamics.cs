@@ -62,7 +62,7 @@ namespace Federfuchs.Qualia.Experimental {
         }
         public RecallTrace Inspect(string id,double now){
             ValidateTime(now);
-            if(string.IsNullWhiteSpace(id)||!authorized(id)||!traces.TryGetValue(id,out var t)||now<t.LastUpdate)return null;
+            if(string.IsNullOrWhiteSpace(id)||!authorized(id)||!traces.TryGetValue(id,out var t)||now<t.LastUpdate)return null;
             var copy=t.Copy();copy.Strength=Strength(t,now);return copy;
         }
         public bool Recategorize(string id,string category){
