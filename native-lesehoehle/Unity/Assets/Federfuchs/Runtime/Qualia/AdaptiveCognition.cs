@@ -19,12 +19,13 @@ namespace Federfuchs.Qualia.Experimental {
         readonly Regulation regulation;
         readonly double exploration;
         readonly PreferenceModel preferences;
-        public AdaptivePolicy(PredictiveModel prediction,Func<string> context,Regulation regulation,double exploration=.25,PreferenceModel preferences=null){
+        readonly TemporalSelf temporal;
+        public AdaptivePolicy(PredictiveModel prediction,Func<string> context,Regulation regulation,double exploration=.25,PreferenceModel preferences=null,TemporalSelf temporal=null){
             this.prediction=prediction??throw new ArgumentNullException(nameof(prediction));
             this.context=context??throw new ArgumentNullException(nameof(context));
             this.regulation=regulation??throw new ArgumentNullException(nameof(regulation));
             if(double.IsNaN(exploration)||exploration<0||exploration>1)throw new ArgumentOutOfRangeException(nameof(exploration));
-            this.exploration=exploration;this.preferences=preferences;
+            this.exploration=exploration;this.preferences=preferences;this.temporal=temporal;
         }
         public DecisionScore[] Evaluate(IEnumerable<Candidate> candidates,State snapshot){
             var scores=new BaselineDecisionPolicy().Evaluate(candidates,snapshot);
@@ -33,7 +34,7 @@ namespace Federfuchs.Qualia.Experimental {
                 if(!s.Available)continue;
                 var p=prediction.Estimate(s.Id,ctx);
                 if(!p.HasValue){s.Available=false;continue;}
-                s.Score=s.Relevance*p.Value+s.InformationGain+exploration*4*p.Value*(1-p.Value)-s.Cost*(1+regulation.Load)+(preferences?.Estimate(s.Id,ctx)??0)*.25;
+                s.Score=s.Relevance*p.Value+s.InformationGain+exploration*4*p.Value*(1-p.Value)-s.Cost*(1+regulation.Load+(temporal==null?0:1-temporal.EffortBudget(regulation)))+(preferences?.Estimate(s.Id,ctx)??0)*.25;
             }
             return scores.OrderByDescending(s=>s.Available).ThenByDescending(s=>s.Score).ThenBy(s=>s.Id,StringComparer.Ordinal).ToArray();
         }

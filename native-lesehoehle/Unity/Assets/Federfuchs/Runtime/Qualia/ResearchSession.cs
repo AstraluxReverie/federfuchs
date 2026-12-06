@@ -4,6 +4,7 @@ namespace Federfuchs.Qualia.Experimental {
     // Single composition root, called by authorized host on one thread. Never executes world actions.
     public sealed class ResearchSession {
         public Core Core {get;}
+        public TemporalSelf Temporal {get;}=new TemporalSelf();
         public AssessmentReview Assessments {get;}
         public SensoryFusion Senses {get;}
         public SpatialMemory Space {get;}
@@ -28,7 +29,7 @@ namespace Federfuchs.Qualia.Experimental {
             if(checkpoint.Version>=3){Memory.ImportMetadata(checkpoint.MemoryTraces);Space.ImportLocations(checkpoint.Locations);Evidence.ImportReferences(checkpoint.Evidence);}
             else{Memory.ResetMetadata();Space.Clear();Evidence.Reset();}
             if(checkpoint.Version>=4){Reflection.ImportHistory(checkpoint.Reflections);Assessments.Import(checkpoint.Assessments);}else Assessments.Clear();
-            Generation++;
+            Temporal.Clear();Generation++;
         }
         public PredictiveModel Prediction {get;}
         public Regulation Regulation {get;}
@@ -49,13 +50,13 @@ namespace Federfuchs.Qualia.Experimental {
             Memory=new MemoryDynamics(memoryAllowed);
             Reflection=new ReflectionEngine(Memory,idleAllowed,categoryAllowed);
             Counterfactuals=new CounterfactualEngine(Prediction);
-            Core=new Core(sink,new AdaptivePolicy(Prediction,()=>context,Regulation,preferences:Preferences));
+            Core=new Core(sink,new AdaptivePolicy(Prediction,()=>context,Regulation,preferences:Preferences,temporal:Temporal));
         }
-        public void Observe(double elapsed,IEnumerable<Observation> observations,string contextId,double demand){
+        public void Observe(double elapsed,IEnumerable<Observation> observations,string contextId,double demand,bool resting=false){
             if(string.IsNullOrWhiteSpace(contextId))throw new ArgumentException("context");
             Regulation.Advance(elapsed,demand);
             Core.Advance(elapsed,observations);
-            context=contextId;
+            context=contextId;Temporal.Advance(elapsed,contextId,demand,resting);
         }
         public Prediction BeginTrial(string action,double now)=>Prediction.Begin(action,context,now);
         public PredictionResult ConfirmTrial(string trialId,bool success,double now)=>Prediction.Confirm(trialId,success,now);

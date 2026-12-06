@@ -183,6 +183,24 @@ static class Program {
         Check(!bPort.TrySave(grounded.CaptureCheckpoint()),"stale writer rejected");
         epoch="epoch2";Check(!aPort.TrySave(grounded.CaptureCheckpoint()),"epoch revoked");
         saveAllowed=false;Check(aPort.Load()==null,"storage permission");
+        var plannerSession=new ResearchSession(null,id=>true,(a,c)=>true,()=>true,(id,cat)=>true);
+        plannerSession.Observe(10,Array.Empty<Observation>(),"nook",1);
+        Check(plannerSession.Temporal.ActiveSeconds==10&&plannerSession.Temporal.DemandTrend>0,"temporal active");
+        plannerSession.Observe(5,Array.Empty<Observation>(),"nook",0,true);
+        Check(plannerSession.Temporal.RestSeconds==5&&plannerSession.Temporal.ContextSeconds==15,"temporal rest");
+        plannerSession.AcceptBody(new BodyObservation{BodyId="agent",ObservedAt=20});
+        var planCoordinator=new ActionCoordinator(plannerSession,(a,c,b)=>true);
+        var plan=new SequentialPlan(plannerSession,planCoordinator,new[]{new PlanStep{ActionId="read",ContextId="nook",Relevance=1},new PlanStep{ActionId="close",ContextId="nook",Relevance=1}});
+        var planCandidates=new[]{new Candidate{Id="read",Available=true,Relevance=1},new Candidate{Id="close",Available=true,Relevance=1}};
+        var firstStep=plan.Next(planCandidates,20);
+        Check(firstStep!=null&&firstStep.ActionId=="read"&&plan.Next(planCandidates,20)==null,"plan waits");
+        Check(plan.Confirm(new ActionReceipt{IntentId=firstStep.Id,ActionId=firstStep.ActionId,BodyId=firstStep.BodyId,ContextId=firstStep.ContextId,ObservedAt=21,Success=true},21),"plan confirmation");
+        Check(plan.Index==1&&plan.Status==PlanStatus.Ready,"plan advances");
+        var secondStep=plan.Next(planCandidates,22);
+        Check(secondStep!=null&&secondStep.ActionId=="close","plan second step");
+        Check(plan.Confirm(new ActionReceipt{IntentId=secondStep.Id,ActionId=secondStep.ActionId,BodyId=secondStep.BodyId,ContextId=secondStep.ContextId,ObservedAt=23,Success=false},23)&&plan.Status==PlanStatus.Failed,"plan failure stops");
+        plannerSession.RestoreCheckpoint(plannerSession.CaptureCheckpoint());
+        Check(plannerSession.Temporal.ActiveSeconds==0,"temporal reset");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

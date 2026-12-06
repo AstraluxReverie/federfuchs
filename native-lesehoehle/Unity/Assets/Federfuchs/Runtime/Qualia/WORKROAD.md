@@ -63,3 +63,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Checkpoint v4 CI passed at 97cf3c5f.
 - [x] Scene PCM feature analysis, language grounding and versioned checkpoint adapter implemented.
 - [ ] Bind actual authorized encrypted backend, scene PCM and language model; verify CI and Unity.
+
+- [x] Host grounding standalone CI passed at a60e0424.
+- [x] Functional temporal tracking, adaptive effort costs and receipt-gated sequential plans implemented.
+- [ ] Real host scheduling, timeout recovery, cross-room receipts, durable clock and Unity validation.
