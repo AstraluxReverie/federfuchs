@@ -30,6 +30,8 @@ namespace Federfuchs.Qualia.Experimental {
         public int Version;
         public State State;
         public double Load,Recovery;
+        public PredictionStat[] Predictions;
+        public PreferenceStat[] Preferences;
         internal static bool Unit(double x)=>!double.IsNaN(x)&&!double.IsInfinity(x)&&x>=0&&x<=1;
     }
 }

@@ -56,6 +56,21 @@ namespace Federfuchs.Qualia.Experimental {
             foreach(var k in new List<(string,string)>(learned.Keys))if(!allowed(k.Item1,k.Item2))learned.Remove(k);
             foreach(var k in new List<string>(pending.Keys)){var p=pending[k];if(!allowed(p.ActionId,p.ContextId))pending.Remove(k);}
         }
+        public PredictionStat[] ExportStats(){
+            Reconcile();var result=new List<PredictionStat>();
+            foreach(var pair in learned)result.Add(new PredictionStat{Action=pair.Key.Item1,Context=pair.Key.Item2,Success=pair.Value.Success,Failure=pair.Value.Failure});
+            return result.ToArray();
+        }
+        public void ImportStats(PredictionStat[] stats){
+            if(stats==null||stats.Length>capacity)throw new ArgumentException("prediction stats");
+            var next=new Dictionary<(string,string),Counts>();
+            foreach(var s in stats){
+                if(s==null||!Valid(s.Action)||!Valid(s.Context)||!TimeValid(s.Success)||!TimeValid(s.Failure)||s.Success<=0||s.Failure<=0||s.Success+s.Failure>1001)throw new ArgumentException("prediction stat");
+                if(!allowed(s.Action,s.Context))continue;
+                next.Add((s.Action,s.Context),new Counts{Success=s.Success,Failure=s.Failure});
+            }
+            learned.Clear();pending.Clear();foreach(var pair in next)learned.Add(pair.Key,pair.Value);
+        }
         public void Reset(){pending.Clear();learned.Clear();}
     }
 }

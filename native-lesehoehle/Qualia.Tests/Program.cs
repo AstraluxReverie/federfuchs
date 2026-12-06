@@ -48,6 +48,19 @@ static class Program {
         evt.revision=2;Check(media.Accept(evt).Length==0,"stale media");
         evt.revision=3;evt.playing=false;Check(media.Accept(evt)[0].Kind=="inactive","same revision pause");
         evt.bookId="denied";Check(media.Accept(evt).Length==0,"media permission");
+        var fresh=new ResearchSession(null,id=>true,(a,c)=>true,()=>true,(id,cat)=>true);
+        fresh.Observe(1,Array.Empty<Observation>(),"demo",0);
+        var trial=fresh.BeginTrial("read",1);fresh.ConfirmTrial(trial.TrialId,true,2);
+        fresh.Preferences.ObserveEvaluation("read","demo",1);
+        var saved=fresh.CaptureCheckpoint();
+        var restored=new ResearchSession(null,id=>true,(a,c)=>true,()=>true,(id,cat)=>true);
+        restored.RestoreCheckpoint(saved);
+        Check(Math.Abs(restored.Prediction.Estimate("read","demo").Value-2d/3)<1e-8,"prediction checkpoint");
+        Check(Math.Abs(restored.Preferences.Estimate("read","demo").Value-.2)<1e-8,"preference checkpoint");
+        restored.Observe(1,Array.Empty<Observation>(),"demo",0);
+        var review=new GoalReview(restored);
+        Check(review.Propose(new[]{new Candidate{Id="read",Available=true,Relevance=1}},"demo").Length==1,"goal suggestion");
+        Check(review.Propose(new[]{new Candidate{Id="read",Available=false,Relevance=1}},"demo").Length==0,"unavailable goal");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

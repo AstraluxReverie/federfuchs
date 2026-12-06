@@ -6,10 +6,16 @@ namespace Federfuchs.Qualia.Experimental {
         public Core Core {get;}
         public PreferenceModel Preferences {get;}
         public EvidenceReview Evidence {get;}
-        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=1,State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery};
+        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=2,State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
         public void RestoreCheckpoint(SessionCheckpoint checkpoint){
-            if(checkpoint==null||checkpoint.Version!=1||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
-            Core.Restore(checkpoint.State);Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();
+            if(checkpoint==null||(checkpoint.Version!=1&&checkpoint.Version!=2)||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
+            // Validate both statistics arrays using temporary models before mutating live state.
+            var p=new PredictiveModel((a,c)=>true);var q=new PreferenceModel((a,c)=>true);
+            if(checkpoint.Version==2){p.ImportStats(checkpoint.Predictions);q.ImportStats(checkpoint.Preferences);}
+            Core.Restore(checkpoint.State);
+            if(checkpoint.Version==2){Prediction.ImportStats(checkpoint.Predictions);Preferences.ImportStats(checkpoint.Preferences);}
+            else{Prediction.Reset();Preferences.Reset();}
+            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();
         }
         public PredictiveModel Prediction {get;}
         public Regulation Regulation {get;}

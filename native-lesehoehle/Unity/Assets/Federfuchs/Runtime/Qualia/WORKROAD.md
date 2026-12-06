@@ -31,3 +31,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 
 - [x] Host-driven lifecycle, existing audiobook status adapter, checkpoint port and shared Unity observer binding.
 - [ ] Verify CI, live authenticated transport, complete checkpoint, Unity play mode.
+
+- [x] Previous CI successful at 640e70d5.
+- [x] Checkpoint v2 learning statistics and bounded goal review implemented.
+- [ ] Persist authorized memory metadata and reflection lifecycle, bind secure host, verify new CI and Unity.
