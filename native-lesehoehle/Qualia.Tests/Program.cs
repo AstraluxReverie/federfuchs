@@ -36,6 +36,18 @@ static class Program {
         Check(s.Evidence.PotentialDisagreements().Length==0,"revocation evidence");
         Check(s.Memory.Recall(null,2).Length==0,"revocation memory");
         Check(s.Preferences.Estimate("read","room")==null,"revocation preference");
+        permitted=true;
+        var life=new ResearchLifecycle(s,()=>true,5);
+        Check(life.Tick(20,false,true).Length==0&&life.Phase==ResearchPhase.Resting,"rest");
+        life.Tick(25,false,true);Check(life.Phase==ResearchPhase.Resting,"consolidation return");
+        life.Tick(26,true,true);Check(life.Phase==ResearchPhase.Awake,"wake");
+        life.Tick(27,false,false);Check(life.Phase==ResearchPhase.Suspended,"suspend");
+        var media=new AudiobookObservationAdapter(id=>id=="demo");
+        var evt=new AudiobookStatus{type="audiobook.status",bookId="demo",position=12,playing=true,revision=3};
+        Check(media.Accept(evt).Length==2,"media");
+        evt.revision=2;Check(media.Accept(evt).Length==0,"stale media");
+        evt.revision=3;evt.playing=false;Check(media.Accept(evt)[0].Kind=="inactive","same revision pause");
+        evt.bookId="denied";Check(media.Accept(evt).Length==0,"media permission");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

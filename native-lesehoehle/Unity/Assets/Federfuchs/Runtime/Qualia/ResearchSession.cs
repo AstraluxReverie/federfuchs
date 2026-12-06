@@ -35,6 +35,9 @@ namespace Federfuchs.Qualia.Experimental {
         }
         public Prediction BeginTrial(string action,double now)=>Prediction.Begin(action,context,now);
         public PredictionResult ConfirmTrial(string trialId,bool success,double now)=>Prediction.Confirm(trialId,success,now);
+        public void Reconcile(double now){
+            Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();Memory.Consolidate(now);Reflection.Reconcile(now);
+        }
         public ReflectionProposal[] Idle(double now,int budget=8){
             Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();return Reflection.RunIdle(now,budget);
         }

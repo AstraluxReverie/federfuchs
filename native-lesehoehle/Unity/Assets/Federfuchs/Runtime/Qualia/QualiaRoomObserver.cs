@@ -8,7 +8,11 @@ namespace Federfuchs.Qualia.Experimental {
     public sealed class QualiaRoomObserver : MonoBehaviour {
         public ReferenceRoomControls Room;
         [Min(.1f)] public float SampleInterval= .5f;
-        readonly Core core=new Core();
+        ResearchSession session;
+        readonly Core standalone=new Core();
+        Core core=>session?.Core??standalone;
+        public void Bind(ResearchSession value){session=value??throw new ArgumentNullException(nameof(value));previous.Clear();elapsed=0;}
+        public void Unbind(){session=null;previous.Clear();elapsed=0;}
         readonly List<Observation> observations=new List<Observation>();
         readonly Dictionary<string,bool> previous=new Dictionary<string,bool>();
         float elapsed;
@@ -25,7 +29,7 @@ namespace Federfuchs.Qualia.Experimental {
             if(Room.Window) Add("room.light.window",Room.Window.isActiveAndEnabled,.3);
             if(Room.Hearth) Add("room.light.hearth",Room.Hearth.isActiveAndEnabled,.6);
             if(Room.Music) Add("room.audio.playing",Room.Music.isPlaying,.5);
-            core.Advance(elapsed,observations);elapsed=0;Sampled?.Invoke(core.Snapshot);
+            if(session==null)core.Advance(elapsed,observations);else session.Observe(elapsed,observations,"room",0);elapsed=0;Sampled?.Invoke(core.Snapshot);
         }
         void Add(string id,bool active,double weight){
             bool old; bool known=previous.TryGetValue(id,out old);
