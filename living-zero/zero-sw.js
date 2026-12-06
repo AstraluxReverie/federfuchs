@@ -1,4 +1,4 @@
-const cache='living-zero-v2',files=['zero.html','library-v2.html','library-v2.mjs','library-v2.css','zero.webmanifest','offline-core.mjs','youtube-source.mjs','playback-focus.mjs','icon-192.png','icon-512.png','demo-story.mp3'].map(p=>new URL(p,self.registration.scope).href);
+const cache='living-zero-v3',files=['zero.html','library-v3.html','library-v3.mjs','library-v3.css','zero.webmanifest','offline-core.mjs','youtube-source.mjs','playback-focus.mjs','icon-192.png','icon-512.png','demo-story.mp3'].map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('living-zero-')&&k!==cache).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!files.includes(e.request.url)||e.request.headers.has('range'))return;e.respondWith(fetch(e.request).catch(()=>caches.open(cache).then(c=>c.match(e.request))))});
