@@ -61,6 +61,25 @@ static class Program {
         var review=new GoalReview(restored);
         Check(review.Propose(new[]{new Candidate{Id="read",Available=true,Relevance=1}},"demo").Length==1,"goal suggestion");
         Check(review.Propose(new[]{new Candidate{Id="read",Available=false,Relevance=1}},"demo").Length==0,"unavailable goal");
+        Check(review.Propose(new[]{new Candidate{Id="read",Available=true,Relevance=1}},"wrong").Length==0,"context mismatch");
+        Check(restored.AcceptBody(new BodyObservation{BodyId="agent",ObservedAt=5,X=1}),"body observation");
+        bool actionPermitted=true;
+        var coordinator=new ActionCoordinator(restored,(a,c,b)=>actionPermitted);
+        var opts=new[]{new Candidate{Id="read",Available=true,Relevance=1}};
+        var intent=coordinator.Propose(opts,5);
+        Check(intent!=null,"intent");
+        Check(coordinator.Propose(opts,5)==null,"single pending");
+        var receipt=new ActionReceipt{IntentId=intent.Id,ActionId=intent.ActionId,ContextId=intent.ContextId,BodyId="wrong",Success=true,ObservedAt=6};
+        Check(coordinator.AcceptReceipt(receipt,6)==null,"wrong body");
+        receipt.BodyId="agent";
+        Check(coordinator.AcceptReceipt(receipt,6)!=null,"matched receipt");
+        Check(coordinator.AcceptReceipt(receipt,6)==null,"receipt replay");
+        Check(restored.Core.Snapshot.LastOutcome=="confirmed-success","confirmed episode");
+        intent=coordinator.Propose(opts,7);Check(intent!=null,"next intent");
+        actionPermitted=false;Check(coordinator.Propose(opts,8)==null,"revoked intent");
+        actionPermitted=true;intent=coordinator.Propose(opts,9);Check(intent!=null,"new intent");
+        restored.RestoreCheckpoint(restored.CaptureCheckpoint());
+        Check(coordinator.AcceptReceipt(new ActionReceipt{IntentId=intent.Id,ActionId=intent.ActionId,ContextId=intent.ContextId,BodyId="agent",ObservedAt=10,Success=true},10)==null,"restore invalidates intent");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

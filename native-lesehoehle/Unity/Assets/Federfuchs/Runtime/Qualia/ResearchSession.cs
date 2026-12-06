@@ -15,7 +15,7 @@ namespace Federfuchs.Qualia.Experimental {
             Core.Restore(checkpoint.State);
             if(checkpoint.Version==2){Prediction.ImportStats(checkpoint.Predictions);Preferences.ImportStats(checkpoint.Preferences);}
             else{Prediction.Reset();Preferences.Reset();}
-            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();
+            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Generation++;
         }
         public PredictiveModel Prediction {get;}
         public Regulation Regulation {get;}
@@ -23,6 +23,9 @@ namespace Federfuchs.Qualia.Experimental {
         public ReflectionEngine Reflection {get;}
         public CounterfactualEngine Counterfactuals {get;}
         string context;
+        public string CurrentContext=>context;
+        public long Generation {get;private set;}
+        public bool AcceptBody(BodyObservation observation)=>Core.Body.Accept(observation);
         public ResearchSession(IEpisodeSink sink,Func<string,bool> memoryAllowed,Func<string,string,bool> actionAllowed,Func<bool> idleAllowed,Func<string,string,bool> categoryAllowed){
             Prediction=new PredictiveModel(actionAllowed);
             Regulation=new Regulation();

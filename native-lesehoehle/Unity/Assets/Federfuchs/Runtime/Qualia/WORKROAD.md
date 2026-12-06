@@ -35,3 +35,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Previous CI successful at 640e70d5.
 - [x] Checkpoint v2 learning statistics and bounded goal review implemented.
 - [ ] Persist authorized memory metadata and reflection lifecycle, bind secure host, verify new CI and Unity.
+
+- [x] Checkpoint v2 CI successful at e88def4a.
+- [x] Explicit agent sensor and correlated action receipt coordinator, context validation and tests implemented.
+- [ ] Bind actual avatar rig and trusted host dispatcher; Unity compile and live integration.
