@@ -1,14 +1,12 @@
 # Unity 6 · native Lesehöhle
 
-- `Unity/Assets/Federfuchs/Art/reference-layout-correction.glb`: gezielt eingebundenes Raummodell (Kaminglas portabel alpha-geblendet).
-- `Unity/Assets/Federfuchs/Editor` / `Runtime`: lokale Szene, Touch/Maus, Collider-Proxys, Feuer, Licht und Plattenspieler. In Unity nicht ausgeführt.
-- `Unity/Assets/Federfuchs/Reference`: eigene synthetisierte Testloops; keine fremden Aufnahmen oder Hörbuchdaten.
-- `rebuild_v1`: Blender-Quellen für die Möbel und den Raum, lokaler Prüfcode, Konfigurations- und Auditdateien. `assets/writing-desk-study.glb` bleibt getrennt.
-- [Einrichtung](UNITY-LINUX.md) · [Arbeitsroute](../WORKROUTE.md) · [Bilder](../docs/stand/) · [Materialherkunft](../federfuchs-rebuild/visual-nook/material-bank/manifest.json)
+**Abschluss-Checkpoint, keine veröffentlichte App.** Der Branch enthält Raum-GLB, lokale Testmusik, Unity-Quellcode, Prüfskripte und Geometrievertrag. Frühere Entwurfsbilder sind [separat dokumentiert](../docs/entwurf/). Ältere Blender-Ansichten sind keine Unity-Aufnahmen.
 
-## Lokal reproduzieren
+1. Im Repository-Stamm: `python3 native-lesehoehle/materialize_model.py --current` (Prüfsumme, kein Überschreiben).
+2. Optional prüfen: `python3 native-lesehoehle/tools/preflight_native.py`. Die Geometrieanalyse `tools/check_native_clearance.py` benötigt NumPy und SciPy.
+3. Unity `6000.0.81f1`, URP `17.0.4`, glTFast `6.10.3`. Öffne `native-lesehoehle/Unity` und wähle `Federfuchs > Create Reference-First Reading Room` mit aktiver URP-Pipeline. Für echte Editor-Aufnahmen `native-lesehoehle/run-native-capture.sh /absoluter/Pfad/zu/Unity`. Der native Export erzeugt kein signiertes iPhone-Paket.
+4. In Play Mode und auf echtem Gerät erst noch prüfen. Für iOS-Installation sind Xcode und Signierung nötig. Der Renderer-Einstieg ist lokal; kein privates Postfach, kein Vero-Chat und keine Cloud-Veröffentlichung werden durch diesen Commit aktiviert.
 
-Die vorberechneten Teppich-/Fenstertexturen liegen in `rebuild_v1/output/`. Im Repo-Stamm `cd native-lesehoehle/rebuild_v1` und `blender -b --python-exit-code 1 -P build_room.py -- --quick --export` ausführen. `python portable_individual_glass.py output/reference-layout-correction.glb` übersetzt das Blender-Kaminglas nur im portablen Export. `blender -b output/reference-layout-correction.blend -t 2 --python-exit-code 1 -P audit_layout_sightline.py` und `python verify_layout.py` prüfen die Modellnachweise. `.blend`-Arbeitsdateien, Rohdaten und private Dienste liegen nicht im Branch.
+Der öffentliche Stand enthält keinen privaten Vero-Avatar; eine berechtigte lokale Kopie kann als `Assets/Federfuchs/Art/Veronimus-Standing.glb` eingebunden werden. Geheimtür und angrenzende Schreibstube fehlen in der nativen Szene; im [Geometrievertrag](tools/canonical_opening_contract.json) stehen die Originalmaße. Das alte Raumarchiv bleibt erhalten.
 
-
-Der Branch enthält das geprüfte Raummodell komprimiert als `.glb.gz`. Vor dem Öffnen von Unity aus dem Repo-Stamm `python native-lesehoehle/materialize_model.py` ausführen. Das Skript erzeugt die GLB lokal und prüft die SHA-256-Prüfsumme; es überschreibt keine andere vorhandene Datei.
+Materialherkunft: [Texturen](../federfuchs-rebuild/visual-nook/material-bank/manifest.json) und [Fenstermotiv](../federfuchs-rebuild/visual-nook/reference-v2/window-view-assets/README.md). [Arbeitsroute](../WORKROUTE.md)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-06 · Unity-Quellcode und Abnahmestand gesichert
+
+- Geschwungene Eichenstreben, wärmere Holzoberflächen und Efeu. Sofalampe aus dem Regalgang versetzt; Kollisionsflächen an Sofa, Decke und Tisch angepasst.
+- Native Touchgesten, Pinch-Zoom und Drehung überarbeitet. Fünf Platten, unveränderte Wiedergabeposition bei Pause, aufsetzende Nadel und Öffnungsgrenze der Haube implementiert.
+- Lokale Raumobjekte und Brückentest mit Testdaten; die private Brücke und Veros Chat wurden nicht live verbunden.
+- Drei echte Editor-Kameraperspektiven und nativer Export vorbereitet. Statische Daten- und Geometrieprüfungen bestanden; keine Unity-/iPhone-Abnahme.
+- Geheimtür nach dem kanonischen Plan dokumentiert, aber nicht eingebaut. Bestehende Entwurfsbilder und dokumentierte frühere Stände bleiben erhalten; kein neues vermeintliches Unity-Bild.
+- `main` und GitHub Pages unverändert. Kein fertiger Release.
+
 ## 2026-12-06 · Eigenständiger Unity-Lesehöhlenstand
 
 - Aus der ersten Raumstudie eine nachbildbare Offline-Szene gebaut: Regal mit vier Feldern, Rundfenster mit Sitzbank, Sofa mit Strickdecke, gewölbter Eckkamin, Ledersessel, separate Möbel.

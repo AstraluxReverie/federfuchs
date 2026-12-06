@@ -1,4 +1,8 @@
-# Federfuchs: offline Unity 6 / URP reading room
+# Unity 6 / URP · aktueller Arbeitsstand
+
+Verwende [den aktuellen Einstieg](README.md) mit `materialize_model.py --current` und Unity 6000.0.81f1. Nicht mit dem älteren Raumarchiv verwechseln. Die drei Editor-Aufnahmen dienen zur Sichtprüfung, nicht als Ersatz für den Gerätetest.
+
+## Historische Hinweise (früherer Raumstand)
 
 This is a local working source stage, not a Unity-tested app or signed iPhone build.
 Keep the existing private 3D website unchanged. The native app uses embedded art,

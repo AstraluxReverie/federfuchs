@@ -1,0 +1,151 @@
+{
+  "schema": "federfuchs.canonical-opening.v1",
+  "id": "nook-secret-shelf-to-writing",
+  "status": "canonical geometry verified; no native mapping",
+  "sources": {
+    "room-expansion-next/expansion.mjs": "3c73ade567a4be51af2e25e9ae925fd1e06cb6af5eb40741f352074b73342542",
+    "room-expansion-next/walkability.mjs": "5417577c06cf253fd95384401ac62d55e007cdfcc4a77927b1a425b1921ec9b4",
+    "source/aperture-fit.mjs": "812052ae3756a5d69e55da9e5e0c757c471c5eb64b4823d3595cc3270cfd8e69",
+    "source/building-plan.mjs": "8d000fab626e1efd3f5bc93f5a60430464e27efba824718f0ce8781eba08f0bd",
+    "source/shell-plan.mjs": "5729ac9e53c5f5adb7a07ed53e608a07afa88aaee7a85854f57601d585f0ad47"
+  },
+  "nativeMapping": null,
+  "coordinate": {
+    "floor": 2,
+    "areaFactor": 2,
+    "unit": "m",
+    "up": "+Y",
+    "walkFloorAbovePartitionBase": 0.175
+  },
+  "wall": {
+    "axis": "z",
+    "at": -0.4242640687119285,
+    "spanX": [
+      5.020458146424487,
+      15.238151134570101
+    ],
+    "depth": 0.22,
+    "normalFromWritingToNook": [
+      0,
+      0,
+      1
+    ]
+  },
+  "aperture": {
+    "centerXZ": [
+      9.786357851621819,
+      -0.4242640687119285
+    ],
+    "frameSpanX": [
+      9.126357851621819,
+      10.44635785162182
+    ],
+    "width": 1.32,
+    "heightAbovePartitionBase": 2.35,
+    "clearWidth": 1.23,
+    "clearHeadAboveWalkFloor": 2.1140000000000003
+  },
+  "leaf": {
+    "pivotXZ": [
+      9.18635785162182,
+      -0.18326406871192852
+    ],
+    "openAngleRadians": -1.5707963267948966,
+    "span": 1.2,
+    "depth": 0.24,
+    "height": 2.0900000000000007
+  },
+  "adjacentXZ": {
+    "nook": [
+      [
+        [
+          7.042783540618014,
+          -0.4242640687119285
+        ],
+        [
+          16.86449673129916,
+          -0.4242640687119285
+        ],
+        [
+          16.86449673129916,
+          8.662058069535208
+        ],
+        [
+          7.042783540618014,
+          8.662058069535208
+        ]
+      ],
+      [
+        [
+          4.29920922961421,
+          1.697056274847714
+        ],
+        [
+          7.042783540618014,
+          1.697056274847714
+        ],
+        [
+          7.042783540618014,
+          8.662058069535208
+        ],
+        [
+          4.29920922961421,
+          8.662058069535208
+        ]
+      ]
+    ],
+    "writing": [
+      [
+        [
+          6.194255403194156,
+          -7.177133829043458
+        ],
+        [
+          15.238151134570101,
+          -7.177133829043458
+        ],
+        [
+          15.238151134570101,
+          -1.796051224213831
+        ],
+        [
+          6.194255403194156,
+          -1.796051224213831
+        ]
+      ],
+      [
+        [
+          5.020458146424487,
+          -1.796051224213831
+        ],
+        [
+          15.238151134570101,
+          -1.796051224213831
+        ],
+        [
+          15.238151134570101,
+          -0.4242640687119285
+        ],
+        [
+          5.020458146424487,
+          -0.4242640687119285
+        ]
+      ]
+    ]
+  },
+  "proof": {
+    "radius": 0.22,
+    "inside": [
+      9.786357851621819,
+      -0.1742640687119285
+    ],
+    "outside": [
+      9.786357851621819,
+      -0.6742640687119286
+    ],
+    "closedBlocks": true,
+    "fullyOpenClear": true,
+    "sweepCanBlock": true,
+    "nativeRuntime": false
+  }
+}

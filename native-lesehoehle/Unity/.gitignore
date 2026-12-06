@@ -1,0 +1,10 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Assets/Federfuchs/Art/*.glb
+/Assets/Federfuchs/Art/*.glb.meta
+/Assets/Federfuchs/GeneratedURP/
+/Assets/Federfuchs/ReferenceFirst.unity*
+/Assets/UniversalRenderer.asset*

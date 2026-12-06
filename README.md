@@ -2,6 +2,18 @@
 
 Interaktives dreigeschossiges Antiquariat in Buchhaim.
 
+## 6. Dezember 2026: Abschluss-Checkpoint der Unity-Lesehöhle
+
+Dieser Branch sichert den Entwicklungsstand; keine veröffentlichte App und kein Update der spielbaren Website. Die laufende Entwicklung ist pausiert.
+
+- Runder Fensterrahmen mit geschwungenen Streben, wärmeres Holz, Efeu, versetzte Sofalampe und passendere Kollisionsflächen für Sofa, Decke und Tisch.
+- Unity-Quellcode: Touch und Pinch im Hoch- und Querformat, bedienbarer Kamin, Leselicht, Sitzen und Lesen sowie fünf auswählbare Platten, Tonarm, Pause/Fortsetzen und Schranktüren. Das sind implementierte, nicht auf einem Gerät bestätigte Funktionen.
+- Lokal geprüft: 19 eindeutige Raumanker, 34 texturierte Sofa-/Deckenflächen, sechs eingebettete Teststücke (eins davon Reserve), Wege zu vier Sitzplätzen im Geometriemodell. Sieben Brückentests liefen lokal mit Testdaten. Kein Test mit Veros echtem Chat.
+- Offen: Die echte Geheimtür und die angrenzende Schreibstube sind noch nicht in diese Szene übernommen. Der Geometrievertrag hält die Originalmaße fest. Ein aktivierter Unity-Editor, echte URP-Aufnahmen, Play Mode und der iPhone-Test fehlen.
+- Veros stehendes Modell ist im privaten Arbeitsstand, nicht im öffentlichen Repository. Der GitHub-Stand lässt sich ohne privaten Avatar vorbereiten. Keine Zugangsdaten, privaten Chats, Erinnerungen oder privaten Builds im Commit.
+
+[Einstieg in den Unity-Ordner](native-lesehoehle/) · [Changelog](CHANGELOG.md) · [Workroute](WORKROUTE.md)
+
 ## Projektübergabe – 26.11.2026
 
 Zuletzt im Gespräch dokumentierter Stand: [Version 0.34](https://astraluxreverie.github.io/federfuchs/?v=034). Dieser Stand ist noch erneut technisch zu prüfen.

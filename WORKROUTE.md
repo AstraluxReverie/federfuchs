@@ -1,5 +1,15 @@
 # Workroute
 
+**Auftrag eingestellt, Stand gesichert.** Bei einer späteren Wiederaufnahme in dieser Reihenfolge:
+
+1. Erst das aktualisierte Raum-GLB lokal entpacken und Datenprüfung laufen lassen. Statische Modellprüfungen sind keine Abnahme.
+2. In einem aktivierten Unity 6.0.81f1 die Szene importieren und echte URP-Ansichten in beiden Ausrichtungen und nach hinten erzeugen.
+3. Geheimregal, Öffnung und angrenzende Schreibstube anhand des [Geometrievertrags](native-lesehoehle/tools/canonical_opening_contract.json) zusammen einbauen; geschlossene Tür, Schwenkbereich und Durchgang beidseitig testen.
+4. Tür, Laufwege, Sofa, Kamin, Plattenspieler, Buch und Tasse im Play Mode und auf dem iPhone prüfen. Privaten Avatar und geschützte Brücke separat und ohne Chatdaten anbinden.
+5. Erst nach echter Abnahme einen App-Stand freigeben. Kein Web-Ersatz, keine Änderung an Pages.
+
+### Bisherige Arbeitsroute (Archiv)
+
 1. **Referenzstand sichern:** freigegebene Bilder in `docs/entwurf/`, aktuelle Geometrie und Maßangaben daneben, kein Überschreiben des stabilen Web-Standes.
 2. **Blender in Metern:** Möbel, Geometrie, Augenhöhe, Boden- und Möbelkontakt, Fensteröffnung und echte Kaminsicht prüfen. Aktuelle Bilder in `docs/stand/` als Blender-Renderings kennzeichnen.
 3. **Portables Modell:** lokale Texturen in GLB bündeln. Statik und Drehpunkte getrennt halten. `rebuild_v1/verify_layout.py` für die prüfbare geometrische Route; `audit_layout_sightline.py` für die tatsächlichen Sichtlinien im Blender-Modell.
