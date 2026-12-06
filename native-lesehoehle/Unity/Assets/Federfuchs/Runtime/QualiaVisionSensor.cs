@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 namespace Federfuchs.Qualia.Experimental {
     // Dedicated, explicitly bound scene-only cameras. Never use device/webcam or screen capture.
     [DisallowMultipleComponent]
@@ -20,7 +22,13 @@ namespace Federfuchs.Qualia.Experimental {
             RenderTexture rt=null;Texture2D image=null;var previous=RenderTexture.active;
             try{
                 rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32);
-                camera.targetTexture=rt;camera.Render();RenderTexture.active=rt;
+                if(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset){
+                    var renderRequest=new UniversalRenderPipeline.SingleCameraRequest{destination=rt};
+                    if(!RenderPipeline.SupportsRenderRequest(camera,renderRequest)){coordinator.Cancel();return false;}
+                    RenderPipeline.SubmitRenderRequest(camera,renderRequest);
+                }else if(GraphicsSettings.currentRenderPipeline==null){camera.targetTexture=rt;camera.Render();}
+                else{coordinator.Cancel();return false;}
+                RenderTexture.active=rt;
                 image=new Texture2D(width,height,TextureFormat.RGB24,false);
                 image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
                 if(!consent(view)){coordinator.Cancel();return false;}

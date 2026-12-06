@@ -100,6 +100,13 @@ static class Program {
         req=vision.Request(Viewpoint.External,15);Check(req!=null,"external request");
         visionAllowed=false;Check(vision.Request(Viewpoint.External,16)==null,"vision denied");
         Check(vision.AcceptInterpretation(req.Id,"not delivered",.5,16)==null,"revoked interpretation");
+        bool localAllowed=true;var local=new LocalVisionInbox(v=>localAllowed);
+        var localFrame=new VisionFrame{View=Viewpoint.External,Png=new byte[]{1,2,3}};
+        Check(local.Submit(localFrame),"local inbox");
+        localAllowed=false;Check(local.Take()==null,"inbox revoked");
+        Check(localFrame.Png.All(x=>x==0),"inbox cleared");
+        localAllowed=true;Check(local.Submit(new VisionFrame{View=Viewpoint.FirstPerson,Png=new byte[]{1}}),"local first");
+        Check(local.Take()!=null&&local.Take()==null,"one shot inbox");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

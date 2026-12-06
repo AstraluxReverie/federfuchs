@@ -43,3 +43,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Embodiment standalone CI successful at 5619283c.
 - [x] Dual-view scene capture adapter, permission-aware frame coordinator, model interpretation port and tests implemented.
 - [ ] Bind dedicated cameras and actual avatar, validate Unity render pipeline, connect private multimodal host and test real round trip.
+
+- [x] Vision coordinator CI passed at df5b2318.
+- [x] URP capture path, explicit runtime binding and local one-shot image export implemented.
+- [ ] Actual avatar/scene binding, Unity play mode PNG capture, private model transport and real image receipt.
