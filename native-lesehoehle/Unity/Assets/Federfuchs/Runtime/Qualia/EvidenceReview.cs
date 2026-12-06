@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace Federfuchs.Qualia.Experimental {
     public enum EvidenceOrigin { Observation, Interpretation, Hypothesis }
-    public sealed class EvidenceReference {
+    [Serializable] public sealed class EvidenceReference {
         public string Id,Topic,ClaimKey,ValueKey;
         public EvidenceOrigin Origin;
         public EvidenceReference Copy()=>(EvidenceReference)MemberwiseClone();
@@ -24,6 +24,13 @@ namespace Federfuchs.Qualia.Experimental {
                 .Select(g=>g.OrderBy(x=>x.Id,StringComparer.Ordinal).Select(x=>x.Copy()).ToArray()).ToArray();
         }
         public void Reconcile(){foreach(var id in items.Keys.ToArray())if(!allowed(id))items.Remove(id);}
+        public EvidenceReference[] ExportReferences()=>items.Values.Where(e=>allowed(e.Id)).OrderBy(e=>e.Id,StringComparer.Ordinal).Select(e=>e.Copy()).ToArray();
+        public void ImportReferences(EvidenceReference[] records){
+            if(records==null||records.Length>capacity)throw new ArgumentException("evidence");
+            var next=new EvidenceReview(id=>true,capacity);
+            foreach(var record in records)if(!next.Register(record))throw new ArgumentException("evidence reference");
+            items.Clear();foreach(var pair in next.items)if(allowed(pair.Key))items.Add(pair.Key,pair.Value.Copy());
+        }
         public void Reset()=>items.Clear();
     }
     [Serializable] public sealed class SessionCheckpoint {
@@ -32,6 +39,9 @@ namespace Federfuchs.Qualia.Experimental {
         public double Load,Recovery;
         public PredictionStat[] Predictions;
         public PreferenceStat[] Preferences;
+        public RecallTrace[] MemoryTraces;
+        public SpatialObservation[] Locations;
+        public EvidenceReference[] Evidence;
         internal static bool Unit(double x)=>!double.IsNaN(x)&&!double.IsInfinity(x)&&x>=0&&x<=1;
     }
 }

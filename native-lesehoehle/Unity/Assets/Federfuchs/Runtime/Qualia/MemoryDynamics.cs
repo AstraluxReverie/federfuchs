@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace Federfuchs.Qualia.Experimental {
     // Metadata only: the host remains the sole owner of episode contents and access.
-    public sealed class RecallTrace {
+    [Serializable] public sealed class RecallTrace {
         public string Id, Category;
         public string[] Cues;
         public double Strength, LastUpdate;
@@ -28,8 +28,8 @@ namespace Federfuchs.Qualia.Experimental {
         double Strength(RecallTrace t,double now)=>t.Strength*Math.Pow(.5,Math.Max(0,now-t.LastUpdate)/halfLife);
         public bool Register(string id,string category,IEnumerable<string> cues,double now){
             ValidateTime(now);
-            if(string.IsNullOrWhiteSpace(id)||!authorized(id)||traces.ContainsKey(id))return false;
-            traces.Add(id,new RecallTrace{Id=id,Category=category,Cues=(cues??Enumerable.Empty<string>()).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.Ordinal).ToArray(),Strength=1,LastUpdate=now});return true;
+            if(string.IsNullOrWhiteSpace(id)||!authorized(id)||traces.ContainsKey(id)||traces.Count>=1024)return false;
+            traces.Add(id,new RecallTrace{Id=id,Category=category,Cues=(cues??Enumerable.Empty<string>()).Where(x=>!string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.Ordinal).Take(32).ToArray(),Strength=1,LastUpdate=now});return true;
         }
         public bool Reinforce(string id,double amount,double now){
             ValidateTime(now);if(!Finite(amount)||amount<0||!authorized(id)||!traces.TryGetValue(id,out var t)||now<t.LastUpdate)return false;
@@ -71,6 +71,22 @@ namespace Federfuchs.Qualia.Experimental {
         }
         // Host must also revoke and erase original records, derivatives and backups according to its policy.
         public void PurgeMetadata(string id){traces.Remove(id);}
+        public RecallTrace[] ExportMetadata()=>traces.Values.Where(t=>authorized(t.Id)).OrderBy(t=>t.Id,StringComparer.Ordinal).Select(t=>t.Copy()).ToArray();
+        public void ImportMetadata(RecallTrace[] records){
+            if(records==null||records.Length>1024)throw new ArgumentException("memory metadata");
+            var next=new Dictionary<string,RecallTrace>(StringComparer.Ordinal);
+            foreach(var t in records){
+                if(t==null||string.IsNullOrWhiteSpace(t.Id)||!SessionCheckpoint.Unit(t.Strength)||!Finite(t.LastUpdate)||t.LastUpdate<0||t.Cues==null||t.Cues.Length>32||t.Cues.Any(string.IsNullOrWhiteSpace))throw new ArgumentException("memory trace");
+                if(authorized(t.Id))next.Add(t.Id,t.Copy());
+            }
+            traces.Clear();foreach(var pair in next)traces.Add(pair.Key,pair.Value);
+        }
+        public string[] Associated(string id,double now,int limit=16){
+            if(limit<0)throw new ArgumentException("limit");
+            var source=Inspect(id,now);if(source==null)return Array.Empty<string>();
+            return Recall(null,now).Where(t=>t.Id!=id&&t.LastUpdate<=now&&t.Cues.Intersect(source.Cues,StringComparer.Ordinal).Any())
+                .OrderByDescending(t=>t.Cues.Intersect(source.Cues,StringComparer.Ordinal).Count()*t.Strength).ThenBy(t=>t.Id,StringComparer.Ordinal).Take(limit).Select(t=>t.Id).ToArray();
+        }
         public void ResetMetadata()=>traces.Clear();
     }
 }

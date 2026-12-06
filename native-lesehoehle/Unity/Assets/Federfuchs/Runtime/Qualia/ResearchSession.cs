@@ -8,16 +8,24 @@ namespace Federfuchs.Qualia.Experimental {
         public SpatialMemory Space {get;}
         public PreferenceModel Preferences {get;}
         public EvidenceReview Evidence {get;}
-        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=2,State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
+        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=3,MemoryTraces=Memory.ExportMetadata(),Locations=Space.ExportLocations(),Evidence=Evidence.ExportReferences(),State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
         public void RestoreCheckpoint(SessionCheckpoint checkpoint){
-            if(checkpoint==null||(checkpoint.Version!=1&&checkpoint.Version!=2)||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
+            if(checkpoint==null||(checkpoint.Version!=1&&checkpoint.Version!=2&&checkpoint.Version!=3)||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
             // Validate both statistics arrays using temporary models before mutating live state.
             var p=new PredictiveModel((a,c)=>true);var q=new PreferenceModel((a,c)=>true);
-            if(checkpoint.Version==2){p.ImportStats(checkpoint.Predictions);q.ImportStats(checkpoint.Preferences);}
+            if(checkpoint.Version>=2){p.ImportStats(checkpoint.Predictions);q.ImportStats(checkpoint.Preferences);}
+            if(checkpoint.Version>=3){
+                new MemoryDynamics(id=>true).ImportMetadata(checkpoint.MemoryTraces);
+                new SpatialMemory(id=>true).ImportLocations(checkpoint.Locations);
+                new EvidenceReview(id=>true).ImportReferences(checkpoint.Evidence);
+            }
             Core.Restore(checkpoint.State);
-            if(checkpoint.Version==2){Prediction.ImportStats(checkpoint.Predictions);Preferences.ImportStats(checkpoint.Preferences);}
+            if(checkpoint.Version>=2){Prediction.ImportStats(checkpoint.Predictions);Preferences.ImportStats(checkpoint.Preferences);}
             else{Prediction.Reset();Preferences.Reset();}
-            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Senses.Clear();Space.Clear();Generation++;
+            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Senses.Clear();Reflection.ClearProposals();
+            if(checkpoint.Version>=3){Memory.ImportMetadata(checkpoint.MemoryTraces);Space.ImportLocations(checkpoint.Locations);Evidence.ImportReferences(checkpoint.Evidence);}
+            else{Memory.ResetMetadata();Space.Clear();Evidence.Reset();}
+            Generation++;
         }
         public PredictiveModel Prediction {get;}
         public Regulation Regulation {get;}

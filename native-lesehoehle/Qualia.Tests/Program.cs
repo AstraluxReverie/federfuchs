@@ -123,6 +123,23 @@ static class Program {
         place.ObservedAt=2;Check(spatial.Observe(place)&&spatial.LastKnown("cup").X==2,"object movement");
         sourceAllowed=false;fusion.Reconcile();spatial.Reconcile();
         Check(fusion.Review("room",2).Length==0&&spatial.LastKnown("cup")==null,"source revocation");
+        bool retain=true;
+        var original=new ResearchSession(null,id=>retain,(a,c)=>true,()=>true,(id,cat)=>true);
+        original.Memory.Register("a","reading",new[]{"book"},1);
+        original.Memory.Register("b","room",new[]{"book"},1);
+        original.Space.Observe(new SpatialObservation{SourceId="a",ObjectId="cup",RoomId="nook",X=2,ObservedAt=1});
+        original.Evidence.Register(new EvidenceReference{Id="a",Topic="room",ClaimKey="lamp",ValueKey="on",Origin=EvidenceOrigin.Observation});
+        var v3=original.CaptureCheckpoint();
+        Check(v3.Version==3&&v3.MemoryTraces.Length==2,"checkpoint v3");
+        var copy=new ResearchSession(null,id=>retain,(a,c)=>true,()=>true,(id,cat)=>true);
+        copy.RestoreCheckpoint(v3);
+        Check(copy.Memory.Associated("a",2).SequenceEqual(new[]{"b"}),"restored association");
+        Check(copy.Space.LastKnown("cup").X==2,"restored location");
+        Check(copy.Evidence.ExportReferences().Length==1,"restored evidence");
+        v3.MemoryTraces[0].Cues[0]="changed";
+        Check(copy.Memory.Associated("a",2).Length==1,"checkpoint defensive copy");
+        retain=false;copy.RestoreCheckpoint(v3);
+        Check(copy.Memory.ExportMetadata().Length==0&&copy.Space.LastKnown("cup")==null&&copy.Evidence.ExportReferences().Length==0,"restore filters revoked");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

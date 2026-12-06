@@ -35,7 +35,7 @@ namespace Federfuchs.Qualia.Experimental {
         public void Reconcile(){foreach(var k in items.Keys.ToArray())if(!allowed(items[k].SourceId))items.Remove(k);}
         public void Clear()=>items.Clear();
     }
-    public sealed class SpatialObservation {
+    [Serializable] public sealed class SpatialObservation {
         public string SourceId,ObjectId,RoomId;
         public double X,Y,Z,ObservedAt;
         public SpatialObservation Copy()=>(SpatialObservation)MemberwiseClone();
@@ -55,6 +55,13 @@ namespace Federfuchs.Qualia.Experimental {
         }
         public SpatialObservation LastKnown(string id)=>!string.IsNullOrWhiteSpace(id)&&locations.TryGetValue(id,out var s)&&allowed(s.SourceId)?s.Copy():null;
         public void Reconcile(){foreach(var k in locations.Keys.ToArray())if(!allowed(locations[k].SourceId))locations.Remove(k);}
+        public SpatialObservation[] ExportLocations()=>locations.Values.Where(s=>allowed(s.SourceId)).OrderBy(s=>s.ObjectId,StringComparer.Ordinal).Select(s=>s.Copy()).ToArray();
+        public void ImportLocations(SpatialObservation[] records){
+            if(records==null||records.Length>256)throw new ArgumentException("locations");
+            var next=new SpatialMemory(id=>true);
+            foreach(var record in records){if(record==null||next.locations.ContainsKey(record.ObjectId??"")||!next.Observe(record))throw new ArgumentException("location");}
+            locations.Clear();foreach(var pair in next.locations)if(allowed(pair.Value.SourceId))locations.Add(pair.Key,pair.Value.Copy());
+        }
         public void Clear()=>locations.Clear();
     }
 }

@@ -51,3 +51,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Vision runtime standalone CI passed at 7a08520c.
 - [x] Bounded sensory evidence fusion and last-known spatial memory integrated into shared session.
 - [ ] Connect real scene evidence, persist authorized references and verify CI.
+
+- [x] Sensory/spatial standalone CI passed at 57b7efea.
+- [x] Checkpoint v3 authorized recall metadata, associations, evidence and locations implemented.
+- [ ] Secure host persistence, stable clock, reflection history, new CI and Unity verification.
