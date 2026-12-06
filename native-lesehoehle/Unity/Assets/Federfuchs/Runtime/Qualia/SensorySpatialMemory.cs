@@ -33,6 +33,7 @@ namespace Federfuchs.Qualia.Experimental {
                 .GroupBy(x=>x.SubjectId).OrderBy(g=>g.Key,StringComparer.Ordinal).Select(g=>new SensorySummary{SubjectId=g.Key,Evidence=g.OrderBy(x=>x.Modality).Select(x=>x.Copy()).ToArray(),Disagreement=g.Select(x=>x.Value).Distinct(StringComparer.Ordinal).Count()>1}).ToArray();
         }
         public void Reconcile(){foreach(var k in items.Keys.ToArray())if(!allowed(items[k].SourceId))items.Remove(k);}
+        public void PurgeSource(string id){foreach(var k in items.Keys.ToArray())if(items[k].SourceId==id)items.Remove(k);}
         public void Clear()=>items.Clear();
     }
     [Serializable] public sealed class SpatialObservation {
@@ -62,6 +63,7 @@ namespace Federfuchs.Qualia.Experimental {
             foreach(var record in records){if(record==null||next.locations.ContainsKey(record.ObjectId??"")||!next.Observe(record))throw new ArgumentException("location");}
             locations.Clear();foreach(var pair in next.locations)if(allowed(pair.Value.SourceId))locations.Add(pair.Key,pair.Value.Copy());
         }
+        public void PurgeSource(string id){foreach(var k in locations.Keys.ToArray())if(locations[k].SourceId==id)locations.Remove(k);}
         public void Clear()=>locations.Clear();
     }
 }

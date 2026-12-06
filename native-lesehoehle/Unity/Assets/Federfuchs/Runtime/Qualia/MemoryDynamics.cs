@@ -71,6 +71,7 @@ namespace Federfuchs.Qualia.Experimental {
         }
         // Host must also revoke and erase original records, derivatives and backups according to its policy.
         public void PurgeMetadata(string id){traces.Remove(id);}
+        public bool ContainsAuthorized(string id)=>!string.IsNullOrWhiteSpace(id)&&authorized(id)&&traces.ContainsKey(id);
         public RecallTrace[] ExportMetadata()=>traces.Values.Where(t=>authorized(t.Id)).OrderBy(t=>t.Id,StringComparer.Ordinal).Select(t=>t.Copy()).ToArray();
         public void ImportMetadata(RecallTrace[] records){
             if(records==null||records.Length>1024)throw new ArgumentException("memory metadata");

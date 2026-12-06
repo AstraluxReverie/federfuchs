@@ -55,3 +55,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Sensory/spatial standalone CI passed at 57b7efea.
 - [x] Checkpoint v3 authorized recall metadata, associations, evidence and locations implemented.
 - [ ] Secure host persistence, stable clock, reflection history, new CI and Unity verification.
+
+- [x] Checkpoint v3 CI passed at 7fa509b4.
+- [x] Checkpoint v4 reflection state and assessment revisions with source purge implemented.
+- [ ] Full review event history, secure durable host binding, Unity and new CI verification.

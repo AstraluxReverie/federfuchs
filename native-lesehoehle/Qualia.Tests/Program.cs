@@ -130,7 +130,7 @@ static class Program {
         original.Space.Observe(new SpatialObservation{SourceId="a",ObjectId="cup",RoomId="nook",X=2,ObservedAt=1});
         original.Evidence.Register(new EvidenceReference{Id="a",Topic="room",ClaimKey="lamp",ValueKey="on",Origin=EvidenceOrigin.Observation});
         var v3=original.CaptureCheckpoint();
-        Check(v3.Version==3&&v3.MemoryTraces.Length==2,"checkpoint v3");
+        Check(v3.Version==4&&v3.MemoryTraces.Length==2,"checkpoint v3");
         var copy=new ResearchSession(null,id=>retain,(a,c)=>true,()=>true,(id,cat)=>true);
         copy.RestoreCheckpoint(v3);
         Check(copy.Memory.Associated("a",2).SequenceEqual(new[]{"b"}),"restored association");
@@ -140,6 +140,22 @@ static class Program {
         Check(copy.Memory.Associated("a",2).Length==1,"checkpoint defensive copy");
         retain=false;copy.RestoreCheckpoint(v3);
         Check(copy.Memory.ExportMetadata().Length==0&&copy.Space.LastKnown("cup")==null&&copy.Evidence.ExportReferences().Length==0,"restore filters revoked");
+        bool keep=true;var dream=new ResearchSession(null,id=>keep,(a,c)=>true,()=>true,(id,cat)=>true);
+        dream.Memory.Register("x","old",new[]{"shared"},1);dream.Memory.Register("y","old",new[]{"shared"},1);
+        var proposal=dream.Idle(2).Single();Check(dream.Reflection.Decide(proposal.Id,"x",false,2),"dream decision");
+        Check(dream.Assessments.Register("claim","lamp","on",new[]{"x"},2),"derived claim");
+        Check(dream.Assessments.Review("claim",0,AssessmentStatus.Challenged,"y",3),"challenge with evidence");
+        Check(!dream.Assessments.Review("claim",0,AssessmentStatus.Supported,"y",3),"stale review");
+        var checkpoint4=dream.CaptureCheckpoint();
+        var dreamCopy=new ResearchSession(null,id=>keep,(a,c)=>true,()=>true,(id,cat)=>true);dreamCopy.RestoreCheckpoint(checkpoint4);
+        Check(dreamCopy.Reflection.Review(4).Single().Verdict==ReflectionVerdict.Rejected,"dream history restored");
+        Check(dreamCopy.Reflection.Reopen(proposal.Id,4),"reopen decision");
+        Check(dreamCopy.Assessments.Find("claim").Revision==1,"assessment restored");
+        dreamCopy.Space.Observe(new SpatialObservation{SourceId="y",ObjectId="cup",RoomId="nook",ObservedAt=4});
+        dreamCopy.PurgeMemorySource("y");
+        Check(dreamCopy.Reflection.Review(4).Length==0&&dreamCopy.Assessments.Find("claim")==null&&dreamCopy.Space.LastKnown("cup")==null,"purge derived references");
+        keep=false;dreamCopy.RestoreCheckpoint(checkpoint4);
+        Check(dreamCopy.Reflection.ExportHistory().Length==0&&dreamCopy.Assessments.Export().Length==0,"revoked restore");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

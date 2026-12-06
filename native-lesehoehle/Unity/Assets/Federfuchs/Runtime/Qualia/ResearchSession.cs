@@ -4,18 +4,20 @@ namespace Federfuchs.Qualia.Experimental {
     // Single composition root, called by authorized host on one thread. Never executes world actions.
     public sealed class ResearchSession {
         public Core Core {get;}
+        public AssessmentReview Assessments {get;}
         public SensoryFusion Senses {get;}
         public SpatialMemory Space {get;}
         public PreferenceModel Preferences {get;}
         public EvidenceReview Evidence {get;}
-        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=3,MemoryTraces=Memory.ExportMetadata(),Locations=Space.ExportLocations(),Evidence=Evidence.ExportReferences(),State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
+        public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=4,Reflections=Reflection.ExportHistory(),Assessments=Assessments.Export(),MemoryTraces=Memory.ExportMetadata(),Locations=Space.ExportLocations(),Evidence=Evidence.ExportReferences(),State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
         public void RestoreCheckpoint(SessionCheckpoint checkpoint){
-            if(checkpoint==null||(checkpoint.Version!=1&&checkpoint.Version!=2&&checkpoint.Version!=3)||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
+            if(checkpoint==null||(checkpoint.Version!=1&&checkpoint.Version!=2&&checkpoint.Version!=3&&checkpoint.Version!=4)||checkpoint.State==null||!SessionCheckpoint.Unit(checkpoint.Load)||!SessionCheckpoint.Unit(checkpoint.Recovery))throw new ArgumentException("checkpoint");
             // Validate both statistics arrays using temporary models before mutating live state.
             var p=new PredictiveModel((a,c)=>true);var q=new PreferenceModel((a,c)=>true);
             if(checkpoint.Version>=2){p.ImportStats(checkpoint.Predictions);q.ImportStats(checkpoint.Preferences);}
             if(checkpoint.Version>=3){
-                new MemoryDynamics(id=>true).ImportMetadata(checkpoint.MemoryTraces);
+                var m=new MemoryDynamics(id=>true);m.ImportMetadata(checkpoint.MemoryTraces);
+                if(checkpoint.Version>=4){new ReflectionEngine(m,()=>true,(id,cat)=>true).ImportHistory(checkpoint.Reflections);new AssessmentReview(id=>true).Import(checkpoint.Assessments);}
                 new SpatialMemory(id=>true).ImportLocations(checkpoint.Locations);
                 new EvidenceReview(id=>true).ImportReferences(checkpoint.Evidence);
             }
@@ -25,6 +27,7 @@ namespace Federfuchs.Qualia.Experimental {
             Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Senses.Clear();Reflection.ClearProposals();
             if(checkpoint.Version>=3){Memory.ImportMetadata(checkpoint.MemoryTraces);Space.ImportLocations(checkpoint.Locations);Evidence.ImportReferences(checkpoint.Evidence);}
             else{Memory.ResetMetadata();Space.Clear();Evidence.Reset();}
+            if(checkpoint.Version>=4){Reflection.ImportHistory(checkpoint.Reflections);Assessments.Import(checkpoint.Assessments);}else Assessments.Clear();
             Generation++;
         }
         public PredictiveModel Prediction {get;}
@@ -37,6 +40,7 @@ namespace Federfuchs.Qualia.Experimental {
         public long Generation {get;private set;}
         public bool AcceptBody(BodyObservation observation)=>Core.Body.Accept(observation);
         public ResearchSession(IEpisodeSink sink,Func<string,bool> memoryAllowed,Func<string,string,bool> actionAllowed,Func<bool> idleAllowed,Func<string,string,bool> categoryAllowed){
+            Assessments=new AssessmentReview(memoryAllowed);
             Senses=new SensoryFusion(memoryAllowed);Space=new SpatialMemory(memoryAllowed);
             Prediction=new PredictiveModel(actionAllowed);
             Regulation=new Regulation();
@@ -55,11 +59,15 @@ namespace Federfuchs.Qualia.Experimental {
         }
         public Prediction BeginTrial(string action,double now)=>Prediction.Begin(action,context,now);
         public PredictionResult ConfirmTrial(string trialId,bool success,double now)=>Prediction.Confirm(trialId,success,now);
+        public void PurgeMemorySource(string id){
+            if(string.IsNullOrWhiteSpace(id))return;
+            Memory.PurgeMetadata(id);Reflection.PurgeSource(id);Assessments.PurgeSource(id);Evidence.Purge(id);Space.PurgeSource(id);Senses.PurgeSource(id);
+        }
         public void Reconcile(double now){
-            Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();Memory.Consolidate(now);Reflection.Reconcile(now);
+            Assessments.Reconcile();Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();Memory.Consolidate(now);Reflection.Reconcile(now);
         }
         public ReflectionProposal[] Idle(double now,int budget=8){
-            Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();return Reflection.RunIdle(now,budget);
+            Assessments.Reconcile();Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();return Reflection.RunIdle(now,budget);
         }
     }
 }

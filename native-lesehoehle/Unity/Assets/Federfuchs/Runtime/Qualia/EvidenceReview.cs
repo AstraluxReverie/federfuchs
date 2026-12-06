@@ -31,6 +31,7 @@ namespace Federfuchs.Qualia.Experimental {
             foreach(var record in records)if(!next.Register(record))throw new ArgumentException("evidence reference");
             items.Clear();foreach(var pair in next.items)if(allowed(pair.Key))items.Add(pair.Key,pair.Value.Copy());
         }
+        public void Purge(string id){if(!string.IsNullOrWhiteSpace(id))items.Remove(id);}
         public void Reset()=>items.Clear();
     }
     [Serializable] public sealed class SessionCheckpoint {
@@ -42,6 +43,8 @@ namespace Federfuchs.Qualia.Experimental {
         public RecallTrace[] MemoryTraces;
         public SpatialObservation[] Locations;
         public EvidenceReference[] Evidence;
+        public ReflectionRecord[] Reflections;
+        public DerivedAssessment[] Assessments;
         internal static bool Unit(double x)=>!double.IsNaN(x)&&!double.IsInfinity(x)&&x>=0&&x<=1;
     }
 }
