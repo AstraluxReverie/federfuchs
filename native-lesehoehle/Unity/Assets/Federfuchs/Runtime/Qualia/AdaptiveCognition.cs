@@ -6,6 +6,7 @@ namespace Federfuchs.Qualia.Experimental {
     public sealed class Regulation {
         public double Load {get;private set;}
         public double Recovery {get;private set;}
+        internal void Restore(double load,double recovery){Load=load;Recovery=recovery;}
         public void Advance(double seconds,double demand){
             if(double.IsNaN(seconds)||double.IsInfinity(seconds)||seconds<0||double.IsNaN(demand)||double.IsInfinity(demand)||demand<0||demand>1)throw new ArgumentException("Invalid regulation input");
             Load+=(1-Math.Exp(-seconds/12))*(demand-Load);
@@ -17,12 +18,13 @@ namespace Federfuchs.Qualia.Experimental {
         readonly Func<string> context;
         readonly Regulation regulation;
         readonly double exploration;
-        public AdaptivePolicy(PredictiveModel prediction,Func<string> context,Regulation regulation,double exploration=.25){
+        readonly PreferenceModel preferences;
+        public AdaptivePolicy(PredictiveModel prediction,Func<string> context,Regulation regulation,double exploration=.25,PreferenceModel preferences=null){
             this.prediction=prediction??throw new ArgumentNullException(nameof(prediction));
             this.context=context??throw new ArgumentNullException(nameof(context));
             this.regulation=regulation??throw new ArgumentNullException(nameof(regulation));
             if(double.IsNaN(exploration)||exploration<0||exploration>1)throw new ArgumentOutOfRangeException(nameof(exploration));
-            this.exploration=exploration;
+            this.exploration=exploration;this.preferences=preferences;
         }
         public DecisionScore[] Evaluate(IEnumerable<Candidate> candidates,State snapshot){
             var scores=new BaselineDecisionPolicy().Evaluate(candidates,snapshot);
@@ -31,7 +33,7 @@ namespace Federfuchs.Qualia.Experimental {
                 if(!s.Available)continue;
                 var p=prediction.Estimate(s.Id,ctx);
                 if(!p.HasValue){s.Available=false;continue;}
-                s.Score=s.Relevance*p.Value+s.InformationGain+exploration*4*p.Value*(1-p.Value)-s.Cost*(1+regulation.Load);
+                s.Score=s.Relevance*p.Value+s.InformationGain+exploration*4*p.Value*(1-p.Value)-s.Cost*(1+regulation.Load)+(preferences?.Estimate(s.Id,ctx)??0)*.25;
             }
             return scores.OrderByDescending(s=>s.Available).ThenByDescending(s=>s.Score).ThenBy(s=>s.Id,StringComparer.Ordinal).ToArray();
         }

@@ -25,3 +25,6 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Inspected private literary memory implementation; preserve its ownership.
 - [x] Compose experimental modules, load regulation, adaptive decision scores and read-only counterfactual comparisons (uncompiled).
 - [ ] Bind authorized host and literary adapter; executable tests, contradiction analysis and persistence.
+
+- [x] Functional preference model, evidence disagreement index, partial checkpoint and executable test harness committed.
+- [ ] Execute harness, complete checkpoint coverage and bind existing private continuity service.
