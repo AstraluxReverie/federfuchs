@@ -15,3 +15,6 @@ Implemented host-supplied body observations, defensive copies, stale observation
 
 - [x] Experimental recall decay, cue retrieval, idle consolidation, synthetic association hypotheses and metadata recategorization/reset implemented (not compiled).
 - [ ] Bind to actual authorized memory provider; implement durable deletion, scheduling, and provenance-aware hypothesis lifecycle.
+
+- [x] Host-authorized idle reflection, synthetic proposal review and provenance revalidation implemented (uncompiled).
+- [ ] Contradiction analysis, counterfactual reasoning, durable host integration and executable tests.
