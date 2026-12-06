@@ -13,7 +13,9 @@ namespace Federfuchs.Qualia.Experimental {
     public sealed class Core {
         State state = new State();
         readonly IEpisodeSink episodes;
-        public Core(IEpisodeSink episodes=null) { this.episodes=episodes; }
+        readonly IDecisionPolicy policy;
+        public BodyModel Body { get; } = new BodyModel();
+        public Core(IEpisodeSink episodes=null, IDecisionPolicy policy=null) { this.episodes=episodes; this.policy=policy??new BaselineDecisionPolicy(); }
         public State Snapshot => state.Copy();
         static double Unit(double x) => double.IsNaN(x)||double.IsInfinity(x)?0:Math.Max(0,Math.Min(1,x));
         public void Restore(State saved) {
@@ -31,8 +33,13 @@ namespace Federfuchs.Qualia.Experimental {
             state.Focus=items.Length==0?null:items[0].Id; state.Time+=elapsed;
             if(state.Focus!=null && !StringComparer.Ordinal.Equals(oldFocus,state.Focus)) episodes?.Append(new Episode{Time=state.Time,Kind="focus",Subject=state.Focus});
         }
+        public DecisionScore[] Explain(IEnumerable<Candidate> candidates) {
+            return policy.Evaluate(candidates,Snapshot);
+        }
         public string Suggest(IEnumerable<Candidate> candidates) {
-            return (candidates??Enumerable.Empty<Candidate>()).Where(x=>x.Available&&!string.IsNullOrEmpty(x.Id)).Select(x=>new {x.Id,Score=Unit(x.Relevance)+state.Uncertainty*Unit(x.InformationGain)-Unit(x.Cost)}).Where(x=>x.Score>0).OrderByDescending(x=>x.Score).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault()?.Id;
+            var allowed=(candidates??Enumerable.Empty<Candidate>()).Where(x=>x.Available&&!string.IsNullOrWhiteSpace(x.Id)).ToArray();
+            var ids=new HashSet<string>(allowed.Select(x=>x.Id),StringComparer.Ordinal);
+            return (Explain(allowed)??Array.Empty<DecisionScore>()).Where(x=>x!=null&&x.Available&&ids.Contains(x.Id)&&x.Score>0&&!double.IsInfinity(x.Score)).OrderByDescending(x=>x.Score).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault()?.Id;
         }
         public void ObserveOutcome(string actionId,string outcome) {
             if(string.IsNullOrWhiteSpace(actionId)||string.IsNullOrWhiteSpace(outcome)) throw new ArgumentException("Acknowledged action and outcome required");

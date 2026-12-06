@@ -9,3 +9,6 @@
 - [ ] Reproducible tests, Unity compilation, play-mode tests, privacy review.
 - [ ] Private, authorized model bridge and deployment.
 No automatic integration or subjective-experience claim. Current implementation not compiled.
+
+## Increment: functional body model and explainable decisions
+Implemented host-supplied body observations, defensive copies, stale observation rejection, explicit identity binding, and injectable decision policy with score breakdown. No Unity avatar binding until actual agent rig/identity exists. No extra storage. Verification cases documented but not executed.
