@@ -1,0 +1,2 @@
+export function playbackFocus(){let selected=null;const sources=new Map();return {register(id,adapter){sources.set(id,adapter);},choose(id){if(!sources.has(id))throw Error('Unbekannte Quelle');selected=id;},get selected(){return selected;},async resume(){const a=sources.get(selected);if(!a)throw Error('Bitte Hörbuch auswählen.');await a.resume();},pauseAll(){for(const a of sources.values())a.pause();}};}
+export function guardedGeneration(){let n=0;return {next:()=>++n,valid:x=>x===n};}
