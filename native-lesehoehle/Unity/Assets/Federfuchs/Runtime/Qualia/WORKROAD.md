@@ -59,3 +59,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Checkpoint v3 CI passed at 7fa509b4.
 - [x] Checkpoint v4 reflection state and assessment revisions with source purge implemented.
 - [ ] Full review event history, secure durable host binding, Unity and new CI verification.
+
+- [x] Checkpoint v4 CI passed at 97cf3c5f.
+- [x] Scene PCM feature analysis, language grounding and versioned checkpoint adapter implemented.
+- [ ] Bind actual authorized encrypted backend, scene PCM and language model; verify CI and Unity.

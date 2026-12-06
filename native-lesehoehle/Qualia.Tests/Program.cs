@@ -2,6 +2,14 @@ using System;
 using System.Linq;
 using Federfuchs.Qualia.Experimental;
 sealed class FakeVisionPort : IVisionPort { public VisionFrame Frame;public bool Submit(VisionFrame frame){Frame=frame;return true;} }
+sealed class FakeCheckpointStore : IVersionedCheckpointStore {
+    public CheckpointEnvelope Record;
+    public CheckpointEnvelope Load(string owner)=>Record;
+    public bool CompareAndSwap(string owner,string epoch,long expectedRevision,SessionCheckpoint next){
+        if(Record.Owner!=owner||Record.Epoch!=epoch||Record.Revision!=expectedRevision)return false;
+        Record.Checkpoint=next;Record.Revision++;return true;
+    }
+}
 static class Program {
     static int checks;
     static void Check(bool b,string name){if(!b)throw new Exception(name);checks++;}
@@ -156,6 +164,25 @@ static class Program {
         Check(dreamCopy.Reflection.Review(4).Length==0&&dreamCopy.Assessments.Find("claim")==null&&dreamCopy.Space.LastKnown("cup")==null,"purge derived references");
         keep=false;dreamCopy.RestoreCheckpoint(checkpoint4);
         Check(dreamCopy.Reflection.ExportHistory().Length==0&&dreamCopy.Assessments.Export().Length==0,"revoked restore");
+        var audio=SceneAudioAnalysis.Analyze(new float[]{.5f,-.5f,.5f,-.5f},8000);
+        Check(audio.Rms==.5&&audio.Peak==.5&&audio.ZeroCrossingRate==1,"audio features");
+        var grounded=new ResearchSession(null,id=>true,(a,c)=>true,()=>true,(id,cat)=>true);
+        grounded.Observe(1,Array.Empty<Observation>(),"nook",0);
+        grounded.Memory.Register("source","book",new[]{"reading"},1);
+        grounded.Space.Observe(new SpatialObservation{SourceId="source",ObjectId="book",RoomId="nook",ObservedAt=1});
+        var lang=new LanguageGrounding(grounded);
+        var context=lang.Build("nook",new[]{"reading"},new[]{"book"},2);
+        Check(context.RelatedMemories.Length==1&&context.LastKnownLocations.Length==1,"language grounding");
+        Check(lang.Build("other",new[]{"reading"},new[]{"book"},2)==null,"context isolation");
+        bool saveAllowed=true;string epoch="epoch1";
+        var storage=new FakeCheckpointStore{Record=new CheckpointEnvelope{Owner="demo",Epoch=epoch,Revision=0,Checkpoint=grounded.CaptureCheckpoint()}};
+        var aPort=new VersionedCheckpointPort(storage,"demo",()=>saveAllowed,()=>epoch);
+        var bPort=new VersionedCheckpointPort(storage,"demo",()=>saveAllowed,()=>epoch);
+        Check(aPort.Load()!=null&&bPort.Load()!=null,"load checkpoint");
+        Check(aPort.TrySave(grounded.CaptureCheckpoint()),"versioned save");
+        Check(!bPort.TrySave(grounded.CaptureCheckpoint()),"stale writer rejected");
+        epoch="epoch2";Check(!aPort.TrySave(grounded.CaptureCheckpoint()),"epoch revoked");
+        saveAllowed=false;Check(aPort.Load()==null,"storage permission");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }
