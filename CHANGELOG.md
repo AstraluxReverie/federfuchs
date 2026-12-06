@@ -8,3 +8,4 @@
 - Laufwegmodell: 7.840 erreichbare Prüfpositionen, fünf Ziele, 73 cm freier Gang hinter dem Sofa. Kein Kontakt- oder Geschwindigkeitstest in Unity.
 - Portable Kaminverglasung als Alpha-Blending, nicht als versprochene physikalische Brechung. Unity-Quelle für Berührung, lokale Musik, Licht und Feuer vorbereitet.
 - Unity-Editor, iPhone-Gerät, Living Library und private Brücke wurden in diesem Stand nicht verifiziert oder verändert. `main` und Pages bleiben unverändert.
+

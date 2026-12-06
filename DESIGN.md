@@ -6,3 +6,4 @@
 - **Drei erste Aktionen.** Leselampe bedienen, Holz nachlegen, Platte auflegen. Tonarm und Platte als eigene Drehpunkte halten. Der Schreibtisch ersetzt weder Couchtisch noch Rundtisch.
 - **Licht und Klang lokal.** Weiches, vorbereitetes Grundlicht plus bewegliches Kaminlicht. Musik klingt aus Richtung Plattenspieler; keine dauerhafte Serverpflicht.
 - **Später, separat:** lokales Hörbuch mit stabiler Buch-/Kapitel-ID und Zeitmarke in Millisekunden. Keine privaten Chats, Mitschriften oder Erinnerungen übertragen.
+

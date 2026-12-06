@@ -6,3 +6,4 @@
 4. **Unity 6 / URP:** glTFast 6.10.3, aktive URP-Pipeline, Menü `Federfuchs > Create Reference-First Reading Room`. Compile und Playmode; Pause/Fortsetzen, Maßstab, realer Griff, Kollision, Kamin- und Plattenspieleraktionen prüfen. Aktuell offen.
 5. **iPhone:** lokal signieren, auf echtem Gerät testen: Touch, Pinch, Drehen, Ladezeit, längere Laufzeit, offline und Wiederaufnahme. Buildnummer, iPhone-Modell und Beobachtung notieren. Aktuell offen.
 6. **Spielbare Abnahme vor Freigabe.** Separate Meilensteine für visuelle Referenz, Unity-Echtzeit, iPhone und Vero-Brücke. Ein Stand schaltet den anderen nicht automatisch frei.
+

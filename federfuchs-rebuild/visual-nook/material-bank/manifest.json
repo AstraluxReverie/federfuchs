@@ -1,0 +1,241 @@
+{
+  "licenseUrl": "https://polyhaven.com/license",
+  "materials": {
+    "wood_floor_worn": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/wood_floor_worn",
+      "maps": {
+        "albedo": {
+          "file": "wood_floor_worn-albedo.jpg",
+          "bytes": 48370,
+          "sha256": "c98ef64906382d33ac2de10acc47093cc005fbebffcd7ba0677890f971aad24e",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_diff_1k.jpg",
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "wood_floor_worn-normal.png",
+          "bytes": 314745,
+          "sha256": "2553f0704e68d612b821555e5d5d5c1745b39b8aa518ceb7f2e5d778bf01eeb4",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_nor_gl_1k.jpg",
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "wood_floor_worn-roughness.jpg",
+          "bytes": 16339,
+          "sha256": "1f0b685994cd2e07d8bdaa02dacc8128f81116b232b4139c597f9dfe88158b46",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_rough_1k.jpg",
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "medieval_wall_02": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/medieval_wall_02",
+      "maps": {
+        "albedo": {
+          "file": "medieval_wall_02-albedo.jpg",
+          "bytes": 67525,
+          "sha256": "8f404cebcb0d9bf8bb847b0b7bb1abade1e14cf0d1d4a27019e943e7f4d5a420",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wall_02/medieval_wall_02_diff_1k.jpg",
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "medieval_wall_02-normal.png",
+          "bytes": 539103,
+          "sha256": "2b068a432cd0b7775a247470dd6760d06aa27d544772ea4f6d98e1cb3b762b10",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wall_02/medieval_wall_02_nor_gl_1k.jpg",
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "medieval_wall_02-roughness.jpg",
+          "bytes": 41204,
+          "sha256": "aad6d27aa5b8944b0e00dfeb79c8773103fe946a739dd57062ea6cf2797a86ea",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_wall_02/medieval_wall_02_rough_1k.jpg",
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "medieval_blocks_06": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/medieval_blocks_06",
+      "maps": {
+        "albedo": {
+          "file": "medieval_blocks_06-albedo.jpg",
+          "bytes": 85036,
+          "sha256": "2eae8f51ed12be5eac0891d2e188b226f5ed33d4e4a3c4fdfcf21df3289aa6c5",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_06/medieval_blocks_06_diff_1k.jpg",
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "medieval_blocks_06-normal.png",
+          "bytes": 579596,
+          "sha256": "6bc53f1dd1d5b572952f99e9a43f6c88cec9836664e8e11b6fa6db1310c9893c",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_06/medieval_blocks_06_nor_gl_1k.jpg",
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "medieval_blocks_06-roughness.jpg",
+          "bytes": 45090,
+          "sha256": "446d7b67b0dcc76a9d2ab71f612ea604c875be3e852fefd8b59aac32d8567630",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_06/medieval_blocks_06_rough_1k.jpg",
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "dark_wood": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/dark_wood",
+      "maps": {
+        "albedo": {
+          "file": "dark_wood-albedo.jpg",
+          "bytes": 60649,
+          "sha256": "11845e34937c26db8ba6edf7782b6c6094966d7c89bf929ee17f64a9bb692d52",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "dark_wood-normal.png",
+          "bytes": 211750,
+          "sha256": "7d99fee972de8041c0da1969081cd7127fa60c1c26349074f29923ded636f411",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_nor_gl_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "dark_wood-roughness.jpg",
+          "bytes": 47408,
+          "sha256": "8530ee7a7ed1d691aee39619df6dd3e468637385090e4cf61d8a32f458d0bcdc",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_rough_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "beige_wall_001": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/beige_wall_001",
+      "maps": {
+        "albedo": {
+          "file": "beige_wall_001-albedo.jpg",
+          "bytes": 5950,
+          "sha256": "2fe33ce7e12c191f1e73c715b76af2c7f8b3f4028d293208b83651bc36a93d5e",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_diff_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "beige_wall_001-normal.png",
+          "bytes": 311124,
+          "sha256": "9529a41b4f1cfd8c8504ae4e539d956bf56fdbf10046c46be640aa79e248752d",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_nor_gl_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "beige_wall_001-roughness.jpg",
+          "bytes": 39871,
+          "sha256": "89bf4191b35904c7a471c37ceb664153fefecac5705ff1e74ba3f11997a4e1c3",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_rough_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "rough_linen": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/rough_linen",
+      "maps": {
+        "normal": {
+          "file": "rough_linen-normal.png",
+          "bytes": 422845,
+          "sha256": "84e2fba50899bcc0b6dd2fc0e0e9fa5868d77c983626205e6c50f4fd0a309293",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+          "width": 511,
+          "height": 512,
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "rough_linen-roughness.jpg",
+          "bytes": 103586,
+          "sha256": "c989746ff551292e5f412586a174a27e0638aaaaab555660dd93c5a34dea2f78",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+          "width": 511,
+          "height": 512,
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "brown_leather": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/brown_leather",
+      "maps": {
+        "normal": {
+          "file": "brown_leather-normal.png",
+          "bytes": 480825,
+          "sha256": "35a6b80a2548974410271e665e64a63ed7c9f92119054ee34915e1f31f058005",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_nor_gl_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "brown_leather-roughness.jpg",
+          "bytes": 141485,
+          "sha256": "d77accd72aed17e641ee18e3ffcdf04e4379278b3d24eb8f633209fae2c3f208",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_rough_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        }
+      }
+    },
+    "rusty_iron": {
+      "license": "CC0",
+      "resolution": 512,
+      "credit": "https://polyhaven.com/a/rusty_iron",
+      "maps": {
+        "albedo": {
+          "file": "rusty_iron-albedo.jpg",
+          "bytes": 45624,
+          "sha256": "b8d9c826ef2e2277dbe46bc140866496adb9c85854a0da7b5e00b604243cacc3",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_diff_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        },
+        "normal": {
+          "file": "rusty_iron-normal.png",
+          "bytes": 281479,
+          "sha256": "cd9bebec788347c0d134f3411cb3fc3f549d85d3d32ea2bd633f95ed327bd7c7",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_nor_gl_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/png"
+        },
+        "roughness": {
+          "file": "rusty_iron-roughness.jpg",
+          "bytes": 96844,
+          "sha256": "55083ae3d9133074b5dd33b1314bc199517a9de55a9ad25dc029e1821982f0fa",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_iron/rusty_iron_rough_1k.jpg",
+          "width": 512,
+          "height": 512,
+          "type": "image/jpeg"
+        }
+      }
+    }
+  }
+}
