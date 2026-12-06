@@ -12,3 +12,6 @@ No automatic integration or subjective-experience claim. Current implementation 
 
 ## Increment: functional body model and explainable decisions
 Implemented host-supplied body observations, defensive copies, stale observation rejection, explicit identity binding, and injectable decision policy with score breakdown. No Unity avatar binding until actual agent rig/identity exists. No extra storage. Verification cases documented but not executed.
+
+- [x] Experimental recall decay, cue retrieval, idle consolidation, synthetic association hypotheses and metadata recategorization/reset implemented (not compiled).
+- [ ] Bind to actual authorized memory provider; implement durable deletion, scheduling, and provenance-aware hypothesis lifecycle.
