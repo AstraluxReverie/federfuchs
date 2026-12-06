@@ -47,3 +47,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Vision coordinator CI passed at df5b2318.
 - [x] URP capture path, explicit runtime binding and local one-shot image export implemented.
 - [ ] Actual avatar/scene binding, Unity play mode PNG capture, private model transport and real image receipt.
+
+- [x] Vision runtime standalone CI passed at 7a08520c.
+- [x] Bounded sensory evidence fusion and last-known spatial memory integrated into shared session.
+- [ ] Connect real scene evidence, persist authorized references and verify CI.

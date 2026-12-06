@@ -4,6 +4,8 @@ namespace Federfuchs.Qualia.Experimental {
     // Single composition root, called by authorized host on one thread. Never executes world actions.
     public sealed class ResearchSession {
         public Core Core {get;}
+        public SensoryFusion Senses {get;}
+        public SpatialMemory Space {get;}
         public PreferenceModel Preferences {get;}
         public EvidenceReview Evidence {get;}
         public SessionCheckpoint CaptureCheckpoint()=>new SessionCheckpoint{Version=2,State=Core.Snapshot,Load=Regulation.Load,Recovery=Regulation.Recovery,Predictions=Prediction.ExportStats(),Preferences=Preferences.ExportStats()};
@@ -15,7 +17,7 @@ namespace Federfuchs.Qualia.Experimental {
             Core.Restore(checkpoint.State);
             if(checkpoint.Version==2){Prediction.ImportStats(checkpoint.Predictions);Preferences.ImportStats(checkpoint.Preferences);}
             else{Prediction.Reset();Preferences.Reset();}
-            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Generation++;
+            Regulation.Restore(checkpoint.Load,checkpoint.Recovery);context=null;Core.Body.Clear();Senses.Clear();Space.Clear();Generation++;
         }
         public PredictiveModel Prediction {get;}
         public Regulation Regulation {get;}
@@ -27,6 +29,7 @@ namespace Federfuchs.Qualia.Experimental {
         public long Generation {get;private set;}
         public bool AcceptBody(BodyObservation observation)=>Core.Body.Accept(observation);
         public ResearchSession(IEpisodeSink sink,Func<string,bool> memoryAllowed,Func<string,string,bool> actionAllowed,Func<bool> idleAllowed,Func<string,string,bool> categoryAllowed){
+            Senses=new SensoryFusion(memoryAllowed);Space=new SpatialMemory(memoryAllowed);
             Prediction=new PredictiveModel(actionAllowed);
             Regulation=new Regulation();
             Preferences=new PreferenceModel(actionAllowed);
@@ -45,10 +48,10 @@ namespace Federfuchs.Qualia.Experimental {
         public Prediction BeginTrial(string action,double now)=>Prediction.Begin(action,context,now);
         public PredictionResult ConfirmTrial(string trialId,bool success,double now)=>Prediction.Confirm(trialId,success,now);
         public void Reconcile(double now){
-            Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();Memory.Consolidate(now);Reflection.Reconcile(now);
+            Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();Memory.Consolidate(now);Reflection.Reconcile(now);
         }
         public ReflectionProposal[] Idle(double now,int budget=8){
-            Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();return Reflection.RunIdle(now,budget);
+            Senses.Reconcile();Space.Reconcile();Prediction.Reconcile();Preferences.Reconcile();Evidence.Reconcile();return Reflection.RunIdle(now,budget);
         }
     }
 }

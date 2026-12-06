@@ -107,6 +107,22 @@ static class Program {
         Check(localFrame.Png.All(x=>x==0),"inbox cleared");
         localAllowed=true;Check(local.Submit(new VisionFrame{View=Viewpoint.FirstPerson,Png=new byte[]{1}}),"local first");
         Check(local.Take()!=null&&local.Take()==null,"one shot inbox");
+        bool sourceAllowed=true;var fusion=new SensoryFusion(id=>sourceAllowed);
+        var sample=new SensorySample{SourceId="a",ContextId="room",SubjectId="lamp",Value="on",Modality=Sense.SceneState,ObservedAt=1,Confidence=1};
+        Check(fusion.Accept(sample),"scene evidence");
+        sample.SourceId="b";sample.Modality=Sense.VisionInterpretation;sample.Value="off";
+        Check(fusion.Accept(sample),"vision evidence");
+        Check(fusion.Review("room",2).Single().Disagreement,"cross sense disagreement");
+        Check(fusion.Review("other",2).Length==0,"context isolation");
+        Check(fusion.Review("room",40).Length==0,"stale evidence");
+        Check(!fusion.Accept(sample),"replayed sample");
+        var spatial=new SpatialMemory(id=>sourceAllowed);
+        var place=new SpatialObservation{SourceId="a",ObjectId="cup",RoomId="room",X=1,ObservedAt=1};
+        Check(spatial.Observe(place),"spatial sample");
+        place.X=2;Check(spatial.LastKnown("cup").X==1,"spatial defensive copy");
+        place.ObservedAt=2;Check(spatial.Observe(place)&&spatial.LastKnown("cup").X==2,"object movement");
+        sourceAllowed=false;fusion.Reconcile();spatial.Reconcile();
+        Check(fusion.Review("room",2).Length==0&&spatial.LastKnown("cup")==null,"source revocation");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }
