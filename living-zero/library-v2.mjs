@@ -4,7 +4,7 @@ import {guardedGeneration,playbackFocus} from './playback-focus.mjs';
 const $=id=>document.getElementById(id),a=$('audio'),focus=playbackFocus(),gen=guardedGeneration();let book=null,url=null,deadline=0,last=0,queue=Promise.resolve(),player=null,source=null,ready=false,loading=false,restoring=false,coverURLs=[];
 const status=t=>$('status').textContent=t,ytStatus=t=>$('ytStatus').textContent=t;
 const run=fn=>{queue=queue.then(fn).catch(e=>status(e.message||String(e)));return queue};
-const fmt=s=>Math.floor((s||0)/60)+':'+String(Math.floor((s||0)%60)).padStart(2,'0');
+const fmt=s=>{s=Number.isFinite(s)&&s>=0?s:0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
 function art(el,item){el.replaceChildren();if(item.cover instanceof Blob){const u=URL.createObjectURL(item.cover);coverURLs.push(u);const img=document.createElement('img');img.src=u;img.alt='Cover: '+item.title;el.append(img)}else el.textContent=item.title.slice(0,90);}
 async function save(){if(!book)return;const next={...book,notes:$('notes').value};if(!restoring&&Number.isFinite(a.duration)&&a.duration>0)Object.assign(next,localRecord(book.bookId,book.title,a.currentTime,a.duration));await offlineOp('readwrite',s=>s.put(next));book=next;}
 function details(){if(!book)return;$('favorite').textContent=book.favorite?'♥ Favorit':'♡ Favorit';$('marks').replaceChildren();for(const m of book.marks||[]){const b=document.createElement('button');b.textContent=fmt(m);b.onclick=()=>{a.currentTime=m};$('marks').append(b)}$('chapters').replaceChildren(new Option('Kapitel wählen',''));for(const c of book.chapters||[])$('chapters').append(new Option(c.title+' · '+fmt(c.start),String(c.start)));}
@@ -37,5 +37,5 @@ $('ytLoad').onclick=async()=>{if(loading)return;loading=true;try{const next=pars
 $('ytConsent').onchange=()=>{if(!$('ytConsent').checked){saveYT();clearYT();ytStatus('YouTube getrennt')}};$('ytSave').onclick=()=>{saveYT();ytStatus(ready?'Hörstand gespeichert':'Kein Player geladen')};$('ytForget').onclick=()=>{if(source){localStorage.removeItem('living-youtube:'+source.key);clearYT();ytStatus('Hörstand gelöscht')}};
 a.addEventListener('play',()=>{pauseYT();focus.choose('local');updateMini()});a.addEventListener('pause',()=>{updateMini();run(save)});a.addEventListener('timeupdate',()=>{updateMini();tick();if(Date.now()-last>5000){last=Date.now();run(save)}});setInterval(()=>{tick();if(ready&&player.getPlayerState()===1)saveYT()},1000);document.addEventListener('visibilitychange',()=>{tick();if(document.hidden){pauseYT();run(save)}});window.addEventListener('pagehide',()=>{pauseYT();run(save)});
 if(navigator.mediaSession){for(const [k,fn] of Object.entries({play:()=>a.play().catch(()=>{}),pause:()=>a.pause(),seekbackward:()=>seek(-15),seekforward:()=>seek(15)}))try{navigator.mediaSession.setActionHandler(k,fn)}catch{}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./library-v2-sw.js').catch(()=>status('Offline-Installation nicht verfügbar'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./zero-sw.js').catch(()=>status('Offline-Installation nicht verfügbar'));
 list().catch(e=>status(e.message));
