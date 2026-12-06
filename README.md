@@ -201,3 +201,14 @@ Das durchgehende Panorama ergänzt die historische Fassade um einen Torbogen mit
 ### 0.55 · Ein beweglicher Veronimus in der Lesehöhle
 - Die öffentliche Veronimus-Spielfigur wechselt sichtbar zwischen Rundfenster und Leseplatz, öffnet ein modelliertes Buch und winkt beim Antippen zurück. In der Einstellung „Bewegung reduzieren“ bleibt sie lesend stehen.
 - Die Spielfigur spielt nur lokale Animationen ab. Sie übernimmt keine Antworten, Texte, Handlungen oder gespeicherten Zustände aus dem privaten Kaminabend.
+
+
+## Native Lesehöhle · Stand 06.12.2026
+
+Die bisherige [Web-Welt](https://astraluxreverie.github.io/federfuchs/index.html?v=063) bleibt ein eigener Stand. Dieser Entwicklungsbranch ergänzt eine offline gedachte 3D-Lesehöhle für Unity 6 / URP.
+
+- [Aktuelles Raumbild (Blender)](docs/stand/reference-layout-correction.jpg) · [Schreibtisch als Einzelmodell](docs/stand/writing-desk-study.jpg) · [Entwurfsbilder](docs/entwurf/)
+- [Changelog](CHANGELOG.md) · [Designideen](DESIGN.md) · [Workroute](WORKROUTE.md)
+- [Native Quellen und Anleitung](native-lesehoehle/README.md)
+
+**Prüfstatus:** Geometrie, GLB und statische Wege geprüft. Unity-Playmode und ein signierter Build auf einem echten iPhone stehen noch aus. Blender-Renderings sind keine App-Screenshots. Dieser Stand ersetzt die Live-Webseite nicht.
