@@ -21,3 +21,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 
 - [x] Optional action/context prediction, confirmed-outcome learning and calibration diagnostics implemented (uncompiled).
 - [ ] Connect authenticated host outcomes, test calibration and integrate into decision policy after review.
+
+- [x] Inspected private literary memory implementation; preserve its ownership.
+- [x] Compose experimental modules, load regulation, adaptive decision scores and read-only counterfactual comparisons (uncompiled).
+- [ ] Bind authorized host and literary adapter; executable tests, contradiction analysis and persistence.
