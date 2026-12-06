@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Federfuchs.Qualia.Experimental;
+sealed class FakeVisionPort : IVisionPort { public VisionFrame Frame;public bool Submit(VisionFrame frame){Frame=frame;return true;} }
 static class Program {
     static int checks;
     static void Check(bool b,string name){if(!b)throw new Exception(name);checks++;}
@@ -80,6 +81,25 @@ static class Program {
         actionPermitted=true;intent=coordinator.Propose(opts,9);Check(intent!=null,"new intent");
         restored.RestoreCheckpoint(restored.CaptureCheckpoint());
         Check(coordinator.AcceptReceipt(new ActionReceipt{IntentId=intent.Id,ActionId=intent.ActionId,ContextId=intent.ContextId,BodyId="agent",ObservedAt=10,Success=true},10)==null,"restore invalidates intent");
+        restored.Observe(1,Array.Empty<Observation>(),"demo",0);
+        restored.AcceptBody(new BodyObservation{BodyId="agent",ObservedAt=12});
+        bool visionAllowed=true;var port=new FakeVisionPort();
+        var vision=new VisionCoordinator(restored,v=>visionAllowed,port);
+        var req=vision.Request(Viewpoint.FirstPerson,12);
+        Check(req!=null,"vision request");
+        Check(vision.Request(Viewpoint.External,12)==null,"one vision request");
+        var png=new byte[33];byte[] signature={137,80,78,71,13,10,26,10};Array.Copy(signature,png,8);
+        png[12]=73;png[13]=72;png[14]=68;png[15]=82;png[19]=1;png[23]=1;
+        var frame=new VisionFrame{RequestId=req.Id,BodyId=req.BodyId,ContextId=req.ContextId,View=Viewpoint.External,CapturedAt=13,Width=1,Height=1,Png=png};
+        Check(!vision.AcceptFrame(frame,13),"wrong viewpoint");
+        frame.View=Viewpoint.FirstPerson;Check(vision.AcceptFrame(frame,13),"matched frame");
+        Check(!ReferenceEquals(port.Frame.Png,png),"defensive frame copy");
+        Check(!vision.AcceptFrame(frame,13),"frame replay");
+        Check(vision.AcceptInterpretation(req.Id,"possible book",.5,14)?.Origin=="model-interpretation","label interpretation");
+        Check(vision.AcceptInterpretation(req.Id,"repeat",.5,14)==null,"interpretation replay");
+        req=vision.Request(Viewpoint.External,15);Check(req!=null,"external request");
+        visionAllowed=false;Check(vision.Request(Viewpoint.External,16)==null,"vision denied");
+        Check(vision.AcceptInterpretation(req.Id,"not delivered",.5,16)==null,"revoked interpretation");
         Console.WriteLine("Passed "+checks+" checks");
     }
 }

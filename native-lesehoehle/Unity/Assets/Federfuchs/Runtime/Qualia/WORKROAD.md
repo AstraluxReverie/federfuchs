@@ -39,3 +39,7 @@ Implemented host-supplied body observations, defensive copies, stale observation
 - [x] Checkpoint v2 CI successful at e88def4a.
 - [x] Explicit agent sensor and correlated action receipt coordinator, context validation and tests implemented.
 - [ ] Bind actual avatar rig and trusted host dispatcher; Unity compile and live integration.
+
+- [x] Embodiment standalone CI successful at 5619283c.
+- [x] Dual-view scene capture adapter, permission-aware frame coordinator, model interpretation port and tests implemented.
+- [ ] Bind dedicated cameras and actual avatar, validate Unity render pipeline, connect private multimodal host and test real round trip.
