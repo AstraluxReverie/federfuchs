@@ -1,5 +1,9 @@
 # Zum träumenden Federfuchs
 
+## 7. Dezember 2026 · Verkaufsraum: öffentlicher Quellstand
+
+Der [separate Verkaufsraum-Quellstand](native-verkaufsraum/README.md) dokumentiert den neuen nativen Fortschritt, von Tresen, Salon und Möbeln bis zu Buch-, Leiter-, Licht- und Vitrinenbedienung. Kein Web-Update, keine installierbare App. Die Unity-/iPhone-Abnahme steht aus. Private Originale und Verbindungen bleiben außerhalb des Repositorys.
+
 Interaktives dreigeschossiges Antiquariat in Buchhaim.
 
 ## 6. Dezember 2026: Abschluss-Checkpoint der Unity-Lesehöhle

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 · Unity-Verkaufsraum als Quellauszug
+
+- 71 ausgewählte Unity-Quelldateien des Entwicklungsstands veröffentlicht; alter Lesehöhlen- und Browserstand bleiben unverändert.
+- Ergänzt: Tresenfunktionen, Salonbogen und Vorhänge, lokale Beleuchtung, zwei Regalbücher, Leiter, Vitrine, botanische Gestaltung und originale Fensterpositionen mit neuen Innenfassungen.
+- 78 Quell-, Layout- und Geometrietests im vollständigen privaten Entwicklungsstand. Kein Unity-Lauf, kein iPhone-Build, keine Freigabe.
+
 ## 2026-12-06 · Unity-Quellcode und Abnahmestand gesichert
 
 - Geschwungene Eichenstreben, wärmere Holzoberflächen und Efeu. Sofalampe aus dem Regalgang versetzt; Kollisionsflächen an Sofa, Decke und Tisch angepasst.

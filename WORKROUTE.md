@@ -1,6 +1,14 @@
 # Workroute
 
-**Auftrag eingestellt, Stand gesichert.** Bei einer späteren Wiederaufnahme in dieser Reihenfolge:
+## Aktueller Verkaufsraum · 7. Dezember
+
+1. Vollständigen, privaten Arbeitsstand getrennt in Unity 6 / URP importieren; der öffentliche Auszug ist nicht ausführbar.
+2. Acht tatsächliche Unity-Ansichten bei Tag und Abend aufnehmen und mit dem Entwurf abgleichen. Fenster, Grundriss und Salonübergang bleiben unverändert.
+3. Türen, Buchrückgabe, Regalleiter, Laufwege, Schrankfächer und Beleuchtung im Play Mode abnehmen. Körper- und Handkontakte der Bewohner separat qualifizieren.
+4. Signierten iPhone-Teststand prüfen: Touch in beiden Ausrichtungen, tatsächliche Framerate, Ladezeit und Offline-Kernfunktionen.
+5. Erst nach echter Abnahme einen spielbaren Stand freigeben. Kein Web-Ersatz, keine privaten Dateien im Repository.
+
+**Früherer Lesehöhlen-Checkpoint vom 6. Dezember (Archiv).**
 
 1. Erst das aktualisierte Raum-GLB lokal entpacken und Datenprüfung laufen lassen. Statische Modellprüfungen sind keine Abnahme.
 2. In einem aktivierten Unity 6.0.81f1 die Szene importieren und echte URP-Ansichten in beiden Ausrichtungen und nach hinten erzeugen.
